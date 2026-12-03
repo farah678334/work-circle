@@ -14,7 +14,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 ## Folders
 - `backend/` Express server
 - `frontend/` React app
-- `database/` SQL files (already run on Supabase, don't run them again)
+- `database/` SQL files. `01` to `06` were run by Roaa when she built the database. `07_grants.sql` gives logged-in users table permissions and was run afterwards. Don't run any of them again.
 
 ## Branches
 - `main` is the final stable version. We merge into it only when the project is tested and finished.
@@ -42,4 +42,20 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 Tasks are on our Jira board (project: team-communication-platform). Move a task to Done only when it works.
 
 ## Running the project
-Instructions for the backend and frontend will be added here as we build them.
+
+### Backend (http://localhost:5000)
+1. `cd backend`
+2. `npm install`
+3. Create `backend/.env` with these three lines (ask Farah or Roaa for the values):
+   ```
+   PORT=5000
+   SUPABASE_URL=
+   SUPABASE_PUBLISHABLE_KEY=
+   ```
+4. `npm run dev`
+5. Open http://localhost:5000/api/health. It should show `{"status":"ok"}`.
+
+### Frontend (http://localhost:5173)
+Instructions will be added when the React app is created.
+
+Never commit `.env` files or any key starting with `sb_secret_`.
