@@ -49,5 +49,39 @@ router.post('/chats/:id/messages', requireAuth, async (req, res) => {
   }
   res.status(201).json(data)
 })
+// 4) Mark a message as seen by me, then return the seen count
+router.post('/messages/:id/seen', requireAuth, async (req, res) => {
+  // If I already marked it, do nothing (no error, no duplicate)
+  const { error } = await req.supabase
+    .from('message_reads')
+    .upsert(
+      { message_id: req.params.id, user_id: req.user.id },
+      { onConflict: 'message_id,user_id', ignoreDuplicates: true }
+    )
 
+  if (error) {
+    const status = error.code === '42501' ? 403 : 400
+    return res.status(status).json({ error: error.message })
+  }
+
+  return sendSeenInfo(req, res)
+})
+
+// 5) Get the seen count without marking anything
+router.get('/messages/:id/seen', requireAuth, (req, res) => sendSeenInfo(req, res))
+
+// Shared helper: how many people saw it, out of how many active staff
+async function sendSeenInfo(req, res) {
+  const { data: seen, error: seenError } = await req.supabase
+    .rpc('seen_count', { msg: req.params.id })
+  if (seenError) return res.status(400).json({ error: seenError.message })
+
+  const { count: total, error: totalError } = await req.supabase
+    .from('profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true)
+  if (totalError) return res.status(400).json({ error: totalError.message })
+
+  res.json({ seen_count: seen, total })
+}
 export default router
