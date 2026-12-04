@@ -56,6 +56,23 @@ Tasks are on our Jira board (project: team-communication-platform). Move a task 
 5. Open http://localhost:5000/api/health. It should show `{"status":"ok"}`.
 
 ### Frontend (http://localhost:5173)
-Instructions will be added when the React app is created.
+Start the backend first, because the frontend talks to it.
+1. `cd frontend`
+2. `npm install`
+3. Create `frontend/.env` with this line:
+   ```
+   VITE_API_URL=http://localhost:5000
+   ```
+4. `npm run dev`
+5. Open http://localhost:5173 and log in with a test user (for example `maya@example.com`).
+
+How the frontend is organised (`frontend/src/`):
+- `App.jsx`: all the pages (routes). `/` goes to `/chats`.
+- `api.js`: the one helper for calling the backend. It adds the login token to every request, and on a `401` it clears the tokens and goes back to `/login`.
+- `AuthContext.jsx`: remembers who is logged in (`useAuth()` gives `user`, `login`, `logout`).
+- `components/ProtectedRoute.jsx`: sends logged-out users to `/login`.
+- `components/Layout.jsx`: the sidebar (links, user name, role, department, Log out).
+- `pages/`: one file per page.
+- `index.css`: all styles. Colors are at the top.
 
 Never commit `.env` files or any key starting with `sb_secret_`.
