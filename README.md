@@ -4,7 +4,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 
 ## Team
 - Backend (Express): Farah
-- Frontend (React): <your partner's name>
+- Frontend (React): Roaa
 
 ## Tech
 - Frontend: React (Vite)
