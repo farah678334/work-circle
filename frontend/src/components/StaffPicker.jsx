@@ -5,14 +5,16 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
 
-export default function StaffPicker({ onClose }) {
+// onChoose(person): the Chats page opens (or creates) the direct chat with that person
+export default function StaffPicker({ onChoose, onClose }) {
   const { user } = useAuth()
 
   const [staff, setStaff] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [chosen, setChosen] = useState(null) // the person clicked
+  const [opening, setOpening] = useState(null) // the person whose chat is opening
+  const [openError, setOpenError] = useState('')
 
   useEffect(() => {
     apiFetch('/api/staff')
@@ -29,10 +31,18 @@ export default function StaffPicker({ onClose }) {
       .some((value) => value?.toLowerCase().includes(term))
   )
 
-  function choose(person) {
-    // TODO (Farah's "start a direct chat" route, coming next): call it here with
-    // person.id, then open the chat it returns (navigate to /chats/<new chat id>).
-    setChosen(person)
+  async function choose(person) {
+    if (opening) return // already opening one: ignore double clicks
+    setOpening(person)
+    setOpenError('')
+    try {
+      // The backend returns our existing chat, or creates a new one.
+      // On success the Chats page closes this window and opens the chat.
+      await onChoose(person)
+    } catch (err) {
+      setOpenError(err.message)
+      setOpening(null)
+    }
   }
 
   return (
@@ -56,11 +66,8 @@ export default function StaffPicker({ onClose }) {
           autoFocus
         />
 
-        {chosen && (
-          <p className="notice">
-            Coming soon: starting a direct chat with {chosen.full_name}
-          </p>
-        )}
+        {opening && <p className="notice">Opening your chat with {opening.full_name}…</p>}
+        {openError && <p className="error">{openError}</p>}
 
         <div className="staff-list">
           {loading && <p className="loading">Loading staff…</p>}
@@ -70,7 +77,12 @@ export default function StaffPicker({ onClose }) {
           )}
 
           {shown.map((person) => (
-            <button key={person.id} className="staff-item" onClick={() => choose(person)}>
+            <button
+              key={person.id}
+              className="staff-item"
+              onClick={() => choose(person)}
+              disabled={Boolean(opening)}
+            >
               <span className="staff-name">{person.full_name}</span>
               <span className="staff-meta">
                 {person.job_title || 'No job title'}

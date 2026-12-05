@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router-dom'
 
-export default function ChatList({ chats, loading, error, openChatId, onNewMessage }) {
+export default function ChatList({ chats, unread, loading, error, openChatId, onNewMessage }) {
   // Split the chats into the three groups
   const announcements = chats.filter((c) => c.type === 'announcement')
   const teamChats = chats.filter((c) => c.type === 'department' || c.type === 'group')
@@ -25,33 +25,39 @@ export default function ChatList({ chats, loading, error, openChatId, onNewMessa
       )}
 
       {/* Announcements are pinned at the top */}
-      <ChatGroup title="Announcements" chats={announcements} openChatId={openChatId} />
-      <ChatGroup title="Departments & groups" chats={teamChats} openChatId={openChatId} />
-      <ChatGroup title="Direct messages" chats={directChats} openChatId={openChatId} />
+      <ChatGroup title="Announcements" chats={announcements} unread={unread} openChatId={openChatId} />
+      <ChatGroup title="Departments & groups" chats={teamChats} unread={unread} openChatId={openChatId} />
+      <ChatGroup title="Direct messages" chats={directChats} unread={unread} openChatId={openChatId} />
     </aside>
   )
 }
 
 // One group: a small heading and its chats. Empty groups are not shown.
-function ChatGroup({ title, chats, openChatId }) {
+function ChatGroup({ title, chats, unread, openChatId }) {
   if (chats.length === 0) return null
 
   return (
     <div className="chat-group">
       <h2>{title}</h2>
-      {chats.map((chat) => (
-        <Link
-          key={chat.id}
-          to={`/chats/${chat.id}`}
-          className={chat.id === openChatId ? 'chat-item active' : 'chat-item'}
-        >
-          {/* display_name = the other person's name for direct chats, the chat name otherwise */}
-          <span className="chat-item-name">{chat.display_name}</span>
+      {chats.map((chat) => {
+        const isOpen = chat.id === openChatId
+        // No badge on the chat I'm reading right now: I can see its messages
+        const count = isOpen ? 0 : unread[chat.id] || 0
 
-          {/* TODO (Farah's unread-counts route, coming next): show a badge here, e.g.
-              {chat.unread_count > 0 && <span className="badge">{chat.unread_count}</span>} */}
-        </Link>
-      ))}
+        return (
+          <Link
+            key={chat.id}
+            to={`/chats/${chat.id}`}
+            className={isOpen ? 'chat-item active' : 'chat-item'}
+          >
+            {/* display_name = the other person's name for direct chats, the chat name otherwise */}
+            <span className="chat-item-name">{chat.display_name}</span>
+
+            {/* Unread badge, e.g. "3". Shows "99+" for very busy chats. */}
+            {count > 0 && <span className="badge">{count > 99 ? '99+' : count}</span>}
+          </Link>
+        )
+      })}
     </div>
   )
 }

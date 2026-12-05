@@ -16,7 +16,8 @@ const typeLabels = {
   direct: 'Direct message',
 }
 
-export default function ChatWindow({ chat }) {
+// onRead(chatId): tells the Chats page "this chat is read", so its badge goes to 0
+export default function ChatWindow({ chat, onRead }) {
   const { user } = useAuth()
 
   const [messages, setMessages] = useState([])
@@ -49,12 +50,24 @@ export default function ChatWindow({ chat }) {
     }
   }, [chat.id])
 
-  // When the chat opens: load the messages, then listen for new ones live.
+  // Mark this chat as read (its unread badge goes back to 0).
+  // Announcements have no "read" mark: each message is marked as "seen"
+  // instead (see below), and that is what their badge counts.
+  const markAsRead = useCallback(async () => {
+    try {
+      if (!isAnnouncement) {
+        await apiFetch(`/api/chats/${chat.id}/read`, { method: 'POST' })
+      }
+      onRead(chat.id)
+    } catch {
+      // not serious: the badge will just be updated later
+    }
+  }, [chat.id, isAnnouncement, onRead])
+
+  // When the chat opens: load the messages, mark it as read, then listen for new ones live.
   useEffect(() => {
     loadMessages()
-
-    // TODO (Farah's "mark chat as read" route, coming next): call it here,
-    // so the unread badge for this chat goes back to 0 when it is opened.
+    markAsRead()
 
     // ---- Realtime (TCP-14) ----
     // Ask Supabase: "tell me whenever a new row is INSERTed into the messages
@@ -72,7 +85,11 @@ export default function ChatWindow({ chat }) {
         },
         // The live update has no sender name, so we simply reload the list
         // from the backend (simple and correct for an app our size).
-        () => loadMessages()
+        // I'm looking at this chat, so the new message counts as read.
+        () => {
+          loadMessages()
+          markAsRead()
+        }
       )
       .subscribe()
 
@@ -80,7 +97,7 @@ export default function ChatWindow({ chat }) {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [chat.id, loadMessages])
+  }, [chat.id, loadMessages, markAsRead])
 
   // Scroll to the newest message whenever the list changes
   useEffect(() => {
