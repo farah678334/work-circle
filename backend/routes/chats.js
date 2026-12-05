@@ -5,13 +5,38 @@ const router = Router()
 
 // 1) List my chats (the database only returns the ones I may see)
 router.get('/chats', requireAuth, async (req, res) => {
-  const { data, error } = await req.supabase
+  const { data: chats, error } = await req.supabase
     .from('conversations')
     .select('*')
     .order('created_at')
 
   if (error) return res.status(400).json({ error: error.message })
-  res.json(data)
+
+  // Direct chats have no name, so use the other person's name
+  const directIds = chats.filter((c) => c.type === 'direct').map((c) => c.id)
+  const otherNames = {}
+
+  if (directIds.length > 0) {
+    const { data: members, error: membersError } = await req.supabase
+      .from('conversation_members')
+      .select('conversation_id, user_id, profiles!user_id(full_name)')
+      .in('conversation_id', directIds)
+
+    if (membersError) return res.status(400).json({ error: membersError.message })
+
+    for (const m of members) {
+      if (m.user_id !== req.user.id) {
+        otherNames[m.conversation_id] = m.profiles?.full_name
+      }
+    }
+  }
+
+  res.json(
+    chats.map((c) => ({
+      ...c,
+      display_name: c.type === 'direct' ? otherNames[c.id] || 'Direct chat' : c.name,
+    }))
+  )
 })
 
 // 2) Get the messages of one chat, with the sender's name
