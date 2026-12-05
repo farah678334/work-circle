@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import authRoutes from './routes/auth.js'
 import chatRoutes from './routes/chats.js'
+import staffRoutes from './routes/staff.js'
 
 const app = express()
 
@@ -15,6 +16,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api', authRoutes)
 app.use('/api', chatRoutes)
+app.use('/api', staffRoutes)
 
 const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
