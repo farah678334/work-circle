@@ -26,7 +26,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 2. Name task branches `feature/<short-name>`, for example `feature/chat-routes`.
 3. Commit small and often with a clear message, for example `Add chat routes`.
 4. When the task works, push the branch and open a Pull Request with base `dev`.
-5. The other person looks at the Pull Request and merges it.
+5. The author merges their own Pull Request into `dev` when the task works. No review is needed before merging.
 6. Before starting a new task: `git checkout dev` then `git pull`.
 7. On Day 6, after the full test passes, we open one Pull Request from `dev` into `main`.
 8. Never commit `.env` files or secret keys (`sb_secret_...`).
@@ -36,7 +36,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 2. `git pull`
 3. `git checkout -b feature/<task-name>`
 4. Work, then `git add .`, `git commit -m "message"`, `git push -u origin feature/<task-name>`
-5. Open a Pull Request into `dev` and ask the other person to merge it.
+5. Open a Pull Request into `dev`, then merge it yourself.
 
 ## Jira
 Tasks are on our Jira board (project: team-communication-platform). Move a task to Done only when it works.
