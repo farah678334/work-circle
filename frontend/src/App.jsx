@@ -29,6 +29,8 @@ export default function App() {
           >
             <Route path="/" element={<Navigate to="/chats" replace />} />
             <Route path="/chats" element={<Chats />} />
+            {/* One open chat, e.g. /chats/1234-... (same page, chat id in the address) */}
+            <Route path="/chats/:chatId" element={<Chats />} />
             <Route path="/meetings" element={<Meetings />} />
             <Route path="/files" element={<Files />} />
             <Route path="/attendance" element={<Attendance />} />

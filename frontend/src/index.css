@@ -216,6 +216,307 @@ button {
   color: var(--muted);
 }
 
+/* ---------- Shared small pieces ---------- */
+.primary-button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-weight: 500;
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.text-button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 12px;
+}
+
+/* ---------- Chats page: list on the left, open chat on the right ---------- */
+.chats-page {
+  display: flex;
+  gap: 16px;
+  height: calc(100vh - 64px); /* full screen minus the page padding */
+  min-height: 420px;
+}
+
+.chat-list {
+  width: 290px;
+  flex-shrink: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 10px;
+  overflow-y: auto;
+}
+
+.chat-list-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6px 12px;
+}
+
+.chat-list-top h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.chat-group h2 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 16px 8px 6px;
+}
+
+.chat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chat-item:hover {
+  background: var(--background);
+}
+
+/* The chat that is open right now */
+.chat-item.active {
+  background: var(--accent);
+  color: white;
+}
+
+.chat-window {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.chat-placeholder {
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.chat-type {
+  font-size: 0.85rem;
+  color: var(--teal);
+}
+
+.back-button {
+  display: none; /* only on phones */
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* The scrolling list of messages */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--background);
+}
+
+.message {
+  max-width: 70%;
+  align-self: flex-start; /* other people's messages: left */
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+/* My own messages: right side, dark bubble */
+.message.mine {
+  align-self: flex-end;
+  background: var(--sidebar);
+  border-color: var(--sidebar);
+  color: white;
+}
+
+.message-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+
+.message-meta span {
+  color: var(--muted);
+}
+
+.message.mine .message-meta span {
+  color: #b8afa5;
+}
+
+.message-body {
+  margin: 0;
+  white-space: pre-wrap; /* keep line breaks */
+  overflow-wrap: anywhere; /* long words/links don't break the layout */
+}
+
+.seen {
+  font-size: 0.75rem;
+  color: var(--teal);
+  margin-top: 4px;
+}
+
+.message.mine .seen {
+  color: #5eead4;
+}
+
+.message-form {
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+}
+
+.message-form .error {
+  margin-bottom: 8px;
+}
+
+.message-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.message-form input,
+.search {
+  flex: 1;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.message-form input:focus,
+.search:focus {
+  outline: 2px solid var(--teal);
+  border-color: transparent;
+}
+
+.read-only-note {
+  margin: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- "New message" window (staff picker) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 27, 22, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+
+.modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: 80vh;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-top h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.search {
+  flex: none;
+}
+
+.notice {
+  margin: 0;
+  background: #f0fdfa;
+  color: var(--teal);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.staff-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.staff-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.staff-item:hover {
+  background: var(--background);
+}
+
+.staff-name {
+  font-weight: 500;
+}
+
+.staff-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
@@ -253,5 +554,35 @@ button {
 
   .content {
     padding: 20px 16px;
+  }
+
+  /* Chats: one column at a time. The list first; when a chat is open
+     ("chat-open"), only the messages, with a Back button. */
+  .chats-page {
+    height: calc(100dvh - 100px); /* screen minus top bar and padding */
+  }
+
+  .chat-list {
+    width: 100%;
+  }
+
+  .chats-page .chat-window {
+    display: none;
+  }
+
+  .chats-page.chat-open .chat-list {
+    display: none;
+  }
+
+  .chats-page.chat-open .chat-window {
+    display: flex;
+  }
+
+  .back-button {
+    display: inline;
+  }
+
+  .message {
+    max-width: 85%;
   }
 }
