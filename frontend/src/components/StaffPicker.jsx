@@ -58,7 +58,7 @@ export default function StaffPicker({ onClose }) {
 
         {chosen && (
           <p className="notice">
-            Coming soon: starting a direct chat with {chosen.full_name}.
+            Coming soon: starting a direct chat with {chosen.full_name}
           </p>
         )}
 
