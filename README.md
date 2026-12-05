@@ -26,7 +26,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 2. Name task branches `feature/<short-name>`, for example `feature/chat-routes`.
 3. Commit small and often with a clear message, for example `Add chat routes`.
 4. When the task works, push the branch and open a Pull Request with base `dev`.
-5. The other person looks at the Pull Request and merges it.
+5. The author merges their own Pull Request into `dev` when the task works. No review is needed before merging.
 6. Before starting a new task: `git checkout dev` then `git pull`.
 7. On Day 6, after the full test passes, we open one Pull Request from `dev` into `main`.
 8. Never commit `.env` files or secret keys (`sb_secret_...`).
@@ -36,7 +36,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 2. `git pull`
 3. `git checkout -b feature/<task-name>`
 4. Work, then `git add .`, `git commit -m "message"`, `git push -u origin feature/<task-name>`
-5. Open a Pull Request into `dev` and ask the other person to merge it.
+5. Open a Pull Request into `dev`, then merge it yourself.
 
 ## Jira
 Tasks are on our Jira board (project: team-communication-platform). Move a task to Done only when it works.
@@ -59,10 +59,13 @@ Tasks are on our Jira board (project: team-communication-platform). Move a task 
 Start the backend first, because the frontend talks to it.
 1. `cd frontend`
 2. `npm install`
-3. Create `frontend/.env` with this line:
+3. Create `frontend/.env` with these lines:
    ```
    VITE_API_URL=http://localhost:5000
+   VITE_SUPABASE_URL=https://izjzcphzoksycgujkfxv.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=<the sb_publishable_ key>
    ```
+   The two Supabase values are only used for live messages (Realtime). Use the publishable key, never an `sb_secret_` key.
 4. `npm run dev`
 5. Open http://localhost:5173 and log in with a test user (for example `maya@example.com`).
 
@@ -72,7 +75,9 @@ How the frontend is organised (`frontend/src/`):
 - `AuthContext.jsx`: remembers who is logged in (`useAuth()` gives `user`, `login`, `logout`).
 - `components/ProtectedRoute.jsx`: sends logged-out users to `/login`.
 - `components/Layout.jsx`: the sidebar (links, user name, role, department, Log out).
-- `pages/`: one file per page.
+- `supabase.js`: the Supabase client, used only to RECEIVE live messages (Realtime). Sending always goes through the backend.
+- `pages/`: one file per page. `Chats.jsx` is the chat list plus the open chat (`/chats/<chat id>`).
+- `components/ChatList.jsx`, `components/ChatWindow.jsx`, `components/StaffPicker.jsx`: the parts of the Chats page.
 - `index.css`: all styles. Colors are at the top.
 
 Never commit `.env` files or any key starting with `sb_secret_`.
