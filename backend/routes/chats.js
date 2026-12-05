@@ -109,4 +109,47 @@ async function sendSeenInfo(req, res) {
 
   res.json({ seen_count: seen, total })
 }
+
+// 6) Unread messages per chat: { counts: { "<chatId>": 3 }, total: 5 }
+//    A chat with no unread messages is simply missing from "counts".
+router.get('/chats/unread', requireAuth, async (req, res) => {
+  const { data, error } = await req.supabase.rpc('unread_counts')
+  if (error) return res.status(400).json({ error: error.message })
+
+  const counts = {}
+  let total = 0
+  for (const row of data) {
+    counts[row.chat_id] = (counts[row.chat_id] || 0) + row.unread
+    total += row.unread
+  }
+  res.json({ counts, total })
+})
+
+// 7) I opened this chat: mark it as read now
+//    (Announcements have no member row, so they use the "seen" route instead)
+router.post('/chats/:id/read', requireAuth, async (req, res) => {
+  const { data, error } = await req.supabase
+    .from('conversation_members')
+    .update({ last_read_at: new Date().toISOString() })
+    .eq('conversation_id', req.params.id)
+    .eq('user_id', req.user.id)
+    .select('conversation_id')
+
+  if (error) return res.status(400).json({ error: error.message })
+  res.json({ ok: true, updated: data.length })
+})
+
+// 8) Open the direct chat with another person (create it if it doesn't exist)
+router.post('/chats/direct', requireAuth, async (req, res) => {
+  const otherId = req.body?.user_id
+  if (!otherId) return res.status(400).json({ error: 'user_id is required' })
+
+  const { data, error } = await req.supabase.rpc('get_or_create_direct', {
+    p_other: otherId,
+  })
+  if (error) return res.status(400).json({ error: error.message })
+
+  res.json({ id: data })
+})
+
 export default router
