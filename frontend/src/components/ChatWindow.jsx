@@ -192,7 +192,7 @@ export default function ChatWindow({ chat, onRead }) {
           <div className="message-form-row">
             <input
               type="text"
-              placeholder="Write a message…"
+              placeholder={isAnnouncement ? 'Write an announcement for all staff…' : 'Write a message…'}
               value={text}
               onChange={(e) => setText(e.target.value)}
               aria-label="Message"

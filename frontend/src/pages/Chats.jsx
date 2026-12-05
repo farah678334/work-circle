@@ -8,6 +8,7 @@ import { supabase } from '../supabase.js'
 import ChatList from '../components/ChatList.jsx'
 import ChatWindow from '../components/ChatWindow.jsx'
 import StaffPicker from '../components/StaffPicker.jsx'
+import AnnouncementBanner from '../components/AnnouncementBanner.jsx'
 
 export default function Chats() {
   const { chatId } = useParams() // from the address, or undefined
@@ -86,27 +87,38 @@ export default function Chats() {
   // The chat that matches the id in the address (if any)
   const openChat = chats.find((chat) => chat.id === chatId)
 
+  // The Announcements chat, for the banner (everyone has it)
+  const announcements = chats.find((chat) => chat.type === 'announcement')
+
   // "chat-open" tells the phone layout to show the messages instead of the list
   return (
-    <div className={chatId ? 'chats-page chat-open' : 'chats-page'}>
-      <ChatList
-        chats={chats}
-        unread={unread}
-        loading={loading}
-        error={error}
-        openChatId={chatId}
-        onNewMessage={() => setPickerOpen(true)}
-      />
-
-      {openChat ? (
-        // key = chat id: React starts a fresh ChatWindow for every chat,
-        // so old messages never show up in the new chat
-        <ChatWindow key={openChat.id} chat={openChat} onRead={handleRead} />
-      ) : (
-        <div className="chat-window chat-placeholder">
-          {chatId && !loading ? 'This chat was not found.' : 'Choose a chat to start.'}
-        </div>
+    <div className={chatId ? 'chats-area chat-open' : 'chats-area'}>
+      {/* Banner with the newest announcement. Not shown while Announcements
+          itself is open: the messages are already on screen there. */}
+      {announcements && chatId !== announcements.id && (
+        <AnnouncementBanner chat={announcements} isNew={unread[announcements.id] > 0} />
       )}
+
+      <div className="chats-page">
+        <ChatList
+          chats={chats}
+          unread={unread}
+          loading={loading}
+          error={error}
+          openChatId={chatId}
+          onNewMessage={() => setPickerOpen(true)}
+        />
+
+        {openChat ? (
+          // key = chat id: React starts a fresh ChatWindow for every chat,
+          // so old messages never show up in the new chat
+          <ChatWindow key={openChat.id} chat={openChat} onRead={handleRead} />
+        ) : (
+          <div className="chat-window chat-placeholder">
+            {chatId && !loading ? 'This chat was not found.' : 'Choose a chat to start.'}
+          </div>
+        )}
+      </div>
 
       {pickerOpen && (
         <StaffPicker onChoose={startDirectChat} onClose={() => setPickerOpen(false)} />
