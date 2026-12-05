@@ -1,0 +1,44 @@
+// All the app's pages (routes) in one place.
+
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './AuthContext.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
+import Layout from './components/Layout.jsx'
+import Login from './pages/Login.jsx'
+import Chats from './pages/Chats.jsx'
+import Meetings from './pages/Meetings.jsx'
+import Files from './pages/Files.jsx'
+import Attendance from './pages/Attendance.jsx'
+import Complaints from './pages/Complaints.jsx'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Public page */}
+          <Route path="/login" element={<Login />} />
+
+          {/* Pages that need login. They all share the sidebar Layout. */}
+          <Route
+            element={
+              <ProtectedRoute>
+                <Layout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/" element={<Navigate to="/chats" replace />} />
+            <Route path="/chats" element={<Chats />} />
+            <Route path="/meetings" element={<Meetings />} />
+            <Route path="/files" element={<Files />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/complaints" element={<Complaints />} />
+          </Route>
+
+          {/* Unknown address: go to Chats (which asks for login if needed) */}
+          <Route path="*" element={<Navigate to="/chats" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  )
+}

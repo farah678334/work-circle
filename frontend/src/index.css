@@ -1,0 +1,257 @@
+/* ---------- Colors and font (change them here, they are used everywhere) ---------- */
+:root {
+  --sidebar: #1f1b16;   /* dark sidebar */
+  --accent: #c2410c;    /* orange: buttons, active link */
+  --teal: #0f766e;      /* teal: role badge, focus */
+  --background: #fbf7f2; /* light page background */
+  --text: #1f1b16;
+  --muted: #6b6259;
+  --border: #e7ded3;
+  --error: #b91c1c;
+
+  font-family: 'Rubik', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.loading {
+  padding: 24px;
+  color: var(--muted);
+}
+
+/* ---------- Login page ---------- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card h1 {
+  color: var(--accent);
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.login-card label {
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.login-card input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.login-card input:focus {
+  outline: 2px solid var(--teal);
+  border-color: transparent;
+}
+
+.login-card button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px;
+  font-weight: 500;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.error {
+  color: var(--error);
+  background: #fef2f2;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+
+/* ---------- Layout: sidebar + content ---------- */
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+}
+
+.sidebar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 0 8px;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.menu-button {
+  display: none; /* only shown on phones (see bottom of file) */
+  background: transparent;
+  color: white;
+  border: 1px solid #4a433b;
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav a {
+  color: #d6cfc6;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.nav a:hover {
+  background: #2c2620;
+  color: white;
+}
+
+/* NavLink gives the current page's link the "active" class */
+.nav a.active {
+  background: var(--accent);
+  color: white;
+}
+
+.user-box {
+  border-top: 1px solid #3a332c;
+  padding: 16px 8px 0;
+  margin-top: 16px;
+}
+
+.user-name {
+  font-weight: 500;
+}
+
+.user-meta {
+  font-size: 0.875rem;
+  color: #d6cfc6;
+  margin: 4px 0 12px;
+}
+
+.role {
+  background: var(--teal);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.logout-button {
+  width: 100%;
+  background: transparent;
+  color: white;
+  border: 1px solid #4a433b;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.logout-button:hover {
+  border-color: var(--accent);
+}
+
+.content {
+  flex: 1;
+  padding: 32px;
+  min-width: 0;
+}
+
+.page p {
+  color: var(--muted);
+}
+
+/* ---------- Phones (screens up to 768px wide) ---------- */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .sidebar-top {
+    margin-bottom: 0;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  /* Links and user box are hidden until "Menu" is pressed */
+  .sidebar .nav,
+  .sidebar .user-box {
+    display: none;
+  }
+
+  .sidebar.open .nav,
+  .sidebar.open .user-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar.open .nav {
+    margin-top: 12px;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+}
