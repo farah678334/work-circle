@@ -59,10 +59,13 @@ Tasks are on our Jira board (project: team-communication-platform). Move a task 
 Start the backend first, because the frontend talks to it.
 1. `cd frontend`
 2. `npm install`
-3. Create `frontend/.env` with this line:
+3. Create `frontend/.env` with these lines:
    ```
    VITE_API_URL=http://localhost:5000
+   VITE_SUPABASE_URL=https://izjzcphzoksycgujkfxv.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=<the sb_publishable_ key>
    ```
+   The two Supabase values are only used for live messages (Realtime). Use the publishable key, never an `sb_secret_` key.
 4. `npm run dev`
 5. Open http://localhost:5173 and log in with a test user (for example `maya@example.com`).
 
@@ -72,7 +75,9 @@ How the frontend is organised (`frontend/src/`):
 - `AuthContext.jsx`: remembers who is logged in (`useAuth()` gives `user`, `login`, `logout`).
 - `components/ProtectedRoute.jsx`: sends logged-out users to `/login`.
 - `components/Layout.jsx`: the sidebar (links, user name, role, department, Log out).
-- `pages/`: one file per page.
+- `supabase.js`: the Supabase client, used only to RECEIVE live messages (Realtime). Sending always goes through the backend.
+- `pages/`: one file per page. `Chats.jsx` is the chat list plus the open chat (`/chats/<chat id>`).
+- `components/ChatList.jsx`, `components/ChatWindow.jsx`, `components/StaffPicker.jsx`: the parts of the Chats page.
 - `index.css`: all styles. Colors are at the top.
 
 Never commit `.env` files or any key starting with `sb_secret_`.

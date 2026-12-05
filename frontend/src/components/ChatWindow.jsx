@@ -1,10 +1,12 @@
 // The right column of the Chats page: one open chat.
 // TCP-13: show the messages and send new ones (through Farah's backend).
+// TCP-14: receive new messages live (Supabase Realtime), without refreshing.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
+import { supabase } from '../supabase.js'
 
 // Readable names for the chat types (shown under the chat title)
 const typeLabels = {
@@ -47,13 +49,38 @@ export default function ChatWindow({ chat }) {
     }
   }, [chat.id])
 
-  // When the chat opens: load the messages.
+  // When the chat opens: load the messages, then listen for new ones live.
   useEffect(() => {
     loadMessages()
 
     // TODO (Farah's "mark chat as read" route, coming next): call it here,
     // so the unread badge for this chat goes back to 0 when it is opened.
-  }, [loadMessages])
+
+    // ---- Realtime (TCP-14) ----
+    // Ask Supabase: "tell me whenever a new row is INSERTed into the messages
+    // table for THIS chat". The database access rules still apply, so I only
+    // hear about chats I'm allowed to read.
+    const channel = supabase
+      .channel(`chat-${chat.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${chat.id}`,
+        },
+        // The live update has no sender name, so we simply reload the list
+        // from the backend (simple and correct for an app our size).
+        () => loadMessages()
+      )
+      .subscribe()
+
+    // Cleanup: runs when I switch chats or leave the page. Stop listening.
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [chat.id, loadMessages])
 
   // Scroll to the newest message whenever the list changes
   useEffect(() => {
@@ -88,7 +115,8 @@ export default function ChatWindow({ chat }) {
         body: { body: text },
       })
       setText('')
-      // Add my message to the list (only if it isn't there yet: same id = same message)
+      // My message comes back here AND through Realtime.
+      // Only add it if it isn't in the list yet (same id = same message).
       setMessages((old) =>
         old.some((m) => m.id === newMessage.id) ? old : [...old, newMessage]
       )

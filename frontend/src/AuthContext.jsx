@@ -3,6 +3,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { apiFetch, saveTokens, getToken, clearTokens } from './api.js'
+import { startRealtimeSession, endRealtimeSession } from './supabase.js'
 
 const AuthContext = createContext(null)
 
@@ -15,7 +16,10 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!getToken()) return
     apiFetch('/api/me')
-      .then((profile) => setUser(profile))
+      .then(async (profile) => {
+        await startRealtimeSession() // reconnect live updates after a page reload
+        setUser(profile)
+      })
       .catch(() => clearTokens()) // bad token: forget it
       .finally(() => setLoading(false))
   }, [])
@@ -27,6 +31,7 @@ export function AuthProvider({ children }) {
       body: { email, password },
     })
     saveTokens(session)
+    await startRealtimeSession() // let Supabase Realtime know who we are
     const profile = await apiFetch('/api/me')
     setUser(profile)
   }
@@ -34,6 +39,7 @@ export function AuthProvider({ children }) {
   // Log out: forget the tokens and the user.
   function logout() {
     clearTokens()
+    endRealtimeSession()
     setUser(null)
   }
 
