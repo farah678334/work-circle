@@ -212,7 +212,8 @@ button {
   min-width: 0;
 }
 
-.page p {
+/* Plain text on a page is grey; error/notice messages keep their own colors */
+.page p:not([class]) {
   color: var(--muted);
 }
 
@@ -669,6 +670,146 @@ button {
   color: var(--muted);
 }
 
+/* ---------- Files page (TCP-20) ---------- */
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* as many columns as fit */
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.folder-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.folder-card:hover {
+  border-color: var(--accent);
+}
+
+.folder-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+/* Small colored label: who can open the folder */
+.access-label {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0fdfa;
+  color: var(--teal);
+}
+
+.access-label.managers {
+  background: #fff7ed;
+  color: var(--accent);
+}
+
+.access-label.all_staff {
+  background: #f5f0ea;
+  color: var(--text);
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.files-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.files-top h1 {
+  margin-bottom: 6px;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0; /* lets long names shorten with "…" */
+  display: flex;
+  flex-direction: column;
+}
+
+.file-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.file-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The colored square with the file type (FileIcon.jsx) */
+.file-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: white;
+  background: #78716c; /* other */
+}
+
+.file-icon.pdf {
+  background: #b91c1c;
+}
+
+.file-icon.word {
+  background: #1d4ed8;
+}
+
+.file-icon.excel {
+  background: #15803d;
+}
+
+.file-icon.image {
+  background: var(--teal);
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
@@ -738,5 +879,22 @@ button {
 
   .message {
     max-width: 85%;
+  }
+
+  /* Files: buttons go under the file name instead of beside it */
+  .file-row {
+    flex-wrap: wrap;
+  }
+
+  .file-info {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .file-actions {
+    width: 100%;
+  }
+
+  .file-actions button {
+    flex: 1;
   }
 }
