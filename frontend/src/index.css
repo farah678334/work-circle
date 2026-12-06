@@ -231,6 +231,25 @@ button {
   cursor: default;
 }
 
+/* White button with an orange border, next to a primary-button */
+.secondary-button {
+  background: white;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
+}
+
+.secondary-button:hover {
+  background: #fff7ed;
+}
+
+.secondary-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .text-button {
   background: none;
   border: none;
@@ -338,6 +357,17 @@ button {
 .chat-list-top h1 {
   margin: 0;
   font-size: 1.4rem;
+}
+
+/* "New message" and "New group" side by side */
+.chat-list-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 6px 4px;
+}
+
+.chat-list-actions button {
+  flex: 1;
 }
 
 .chat-group h2 {
@@ -590,6 +620,44 @@ button {
 .staff-item:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* ---------- "New group" window (TCP-19) ---------- */
+.modal {
+  overflow-y: auto; /* small screens: the whole form scrolls */
+}
+
+.staff-list {
+  min-height: 120px;
+}
+
+.field-label {
+  font-weight: 500;
+  margin-bottom: -6px; /* closer to its input */
+}
+
+.count {
+  color: var(--teal);
+  font-weight: 400;
+}
+
+/* A staff row with a checkbox (the whole row is clickable) */
+.staff-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.staff-check > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.staff-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
 
 .staff-name {

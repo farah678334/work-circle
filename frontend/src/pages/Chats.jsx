@@ -9,6 +9,7 @@ import ChatList from '../components/ChatList.jsx'
 import ChatWindow from '../components/ChatWindow.jsx'
 import StaffPicker from '../components/StaffPicker.jsx'
 import AnnouncementBanner from '../components/AnnouncementBanner.jsx'
+import GroupForm from '../components/GroupForm.jsx'
 
 export default function Chats() {
   const { chatId } = useParams() // from the address, or undefined
@@ -19,6 +20,7 @@ export default function Chats() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false) // the "New message" window
+  const [groupFormOpen, setGroupFormOpen] = useState(false) // the "New group" window
 
   // My chats. The backend only returns the chats I'm allowed to see.
   const loadChats = useCallback(async () => {
@@ -84,6 +86,15 @@ export default function Chats() {
     navigate(`/chats/${id}`)
   }
 
+  // "New group": create it, then refresh the list and open it
+  // group = { name, description, member_ids } (without me: I'm added automatically)
+  async function createGroup(group) {
+    const { id } = await apiFetch('/api/chats/group', { method: 'POST', body: group })
+    await loadChats()
+    setGroupFormOpen(false)
+    navigate(`/chats/${id}`)
+  }
+
   // The chat that matches the id in the address (if any)
   const openChat = chats.find((chat) => chat.id === chatId)
 
@@ -107,6 +118,7 @@ export default function Chats() {
           error={error}
           openChatId={chatId}
           onNewMessage={() => setPickerOpen(true)}
+          onNewGroup={() => setGroupFormOpen(true)}
         />
 
         {openChat ? (
@@ -122,6 +134,10 @@ export default function Chats() {
 
       {pickerOpen && (
         <StaffPicker onChoose={startDirectChat} onClose={() => setPickerOpen(false)} />
+      )}
+
+      {groupFormOpen && (
+        <GroupForm onCreate={createGroup} onClose={() => setGroupFormOpen(false)} />
       )}
     </div>
   )
