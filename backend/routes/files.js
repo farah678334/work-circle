@@ -79,4 +79,24 @@ router.post('/folders/:id/files', requireAuth, (req, res) => {
     })
   })
 })
+// 4) Temporary link to open a file (works for 60 seconds)
+router.get('/files/:id/link', requireAuth, async (req, res) => {
+  // the database only returns the file if this person is allowed to see it
+  const { data: file, error } = await req.supabase
+    .from('files')
+    .select('name, storage_path')
+    .eq('id', req.params.id)
+    .maybeSingle()
+  if (error) return res.status(400).json({ error: error.message })
+  if (!file) return res.status(404).json({ error: 'File not found' })
+
+  // ?download=1 makes the browser save the file instead of showing it
+  const options = req.query.download ? { download: file.name } : undefined
+  const { data, error: linkError } = await req.supabase.storage
+    .from('files')
+    .createSignedUrl(file.storage_path, 60, options)
+  if (linkError) return res.status(403).json({ error: 'You are not allowed to open this file' })
+
+  res.json({ url: data.signedUrl, name: file.name, expires_in: 60 })
+})
 export default router
