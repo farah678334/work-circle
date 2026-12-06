@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
+import { useAuth } from '../AuthContext.jsx'
 import { MAX_FILE_SIZE, TOO_BIG_MESSAGE, formatSize, openFile } from '../fileHelpers.js'
 import FileIcon from '../components/FileIcon.jsx'
 
@@ -12,6 +13,20 @@ const accessLabels = {
   department: 'Department',
   all_staff: 'All staff',
   managers: 'Managers only',
+}
+
+// Managers = these roles (same list as is_manager() in the database)
+const managerRoles = ['head', 'hr', 'director', 'admin']
+
+// May this person upload into this folder? Same rule as the database
+// (can_upload_to_folder): department folder -> people of that department (or admin);
+// "All staff" and "Managers only" -> managers.
+// This only hides the button. The database still checks every upload.
+function canUpload(folder, user) {
+  if (folder.access === 'department') {
+    return folder.department_id === user.department_id || user.role === 'admin'
+  }
+  return managerRoles.includes(user.role)
 }
 
 export default function Files() {
@@ -62,6 +77,9 @@ export default function Files() {
 
 // The files inside one folder, plus the Upload button
 function FolderFiles({ folder }) {
+  const { user } = useAuth()
+  const mayUpload = canUpload(folder, user)
+
   const [files, setFiles] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -129,15 +147,21 @@ function FolderFiles({ folder }) {
           <span className={`access-label ${folder.access}`}>{accessLabels[folder.access]}</span>
         </div>
 
-        {/* The real file input is hidden; this nicer button "clicks" it */}
-        <button
-          className="primary-button"
-          onClick={() => fileInputRef.current.click()}
-          disabled={Boolean(uploading)}
-        >
-          {uploading ? 'Uploading…' : 'Upload file'}
-        </button>
-        <input type="file" ref={fileInputRef} onChange={handleFileChosen} hidden />
+        {mayUpload ? (
+          <>
+            {/* The real file input is hidden; this nicer button "clicks" it */}
+            <button
+              className="primary-button"
+              onClick={() => fileInputRef.current.click()}
+              disabled={Boolean(uploading)}
+            >
+              {uploading ? 'Uploading…' : 'Upload file'}
+            </button>
+            <input type="file" ref={fileInputRef} onChange={handleFileChosen} hidden />
+          </>
+        ) : (
+          <span className="read-only-tag">View only</span>
+        )}
       </div>
 
       {uploading && <p className="notice">Uploading {uploading}…</p>}
