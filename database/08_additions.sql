@@ -94,3 +94,30 @@ revoke execute on function public.unread_counts()              from public, anon
 revoke execute on function public.get_or_create_direct(uuid)   from public, anon;
 grant  execute on function public.unread_counts()              to authenticated;
 grant  execute on function public.get_or_create_direct(uuid)   to authenticated;
+
+-- ---------- Fix: who may add a file row ----------
+-- Before: a file row naming a chat skipped the folder check, so staff could
+-- list files in folders they cannot access.
+-- Now: folder files need upload rights; chat files need posting rights, and the
+-- folder must be empty or the chat's own department folder.
+create or replace function public.file_home_ok(conv uuid, fol uuid)
+returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select case
+    when conv is null then fol is not null and public.can_upload_to_folder(fol)
+    else public.can_post(conv) and (
+      fol is null or exists (
+        select 1 from public.conversations c
+        join public.folders fo on fo.department_id = c.department_id and fo.access = 'department'
+        where c.id = conv and c.type = 'department' and fo.id = fol))
+  end
+$$;
+
+revoke execute on function public.file_home_ok(uuid, uuid) from public, anon;
+grant execute on function public.file_home_ok(uuid, uuid) to authenticated;
+
+drop policy if exists "files: upload" on public.files;
+create policy "files: upload" on public.files
+  for insert to authenticated
+  with check (uploaded_by = auth.uid() and public.file_home_ok(conversation_id, folder_id));
