@@ -1,12 +1,15 @@
 // The right column of the Chats page: one open chat.
 // TCP-13: show the messages and send new ones (through Farah's backend).
 // TCP-14: receive new messages live (Supabase Realtime), without refreshing.
+// TCP-21: send a file with a message, and show attached files as small cards.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
 import { supabase } from '../supabase.js'
+import { MAX_FILE_SIZE, TOO_BIG_MESSAGE, formatSize, openFile } from '../fileHelpers.js'
+import FileIcon from './FileIcon.jsx'
 
 // Readable names for the chat types (shown under the chat title)
 const typeLabels = {
@@ -27,8 +30,10 @@ export default function ChatWindow({ chat, onRead }) {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
   const [seenInfo, setSeenInfo] = useState({})  // { messageId: { seen_count, total } }
+  const [chosenFile, setChosenFile] = useState(null) // file waiting to be sent, or null
 
   const scrollBoxRef = useRef(null)    // the scrolling box of messages
+  const fileInputRef = useRef(null)    // the hidden <input type="file">
   const markedSeenRef = useRef(new Set()) // announcement ids we already marked as seen
 
   const isAnnouncement = chat.type === 'announcement'
@@ -119,19 +124,47 @@ export default function ChatWindow({ chat, onRead }) {
     }
   }, [messages, isAnnouncement])
 
+  // The paperclip was used: keep the file until Send is pressed
+  function handleFileChosen(event) {
+    const file = event.target.files[0]
+    event.target.value = '' // so choosing the same file again still works
+    if (!file) return
+
+    // Check the 10 MB limit here, before uploading anything
+    if (file.size > MAX_FILE_SIZE) {
+      setSendError(TOO_BIG_MESSAGE)
+      return
+    }
+    setSendError('')
+    setChosenFile(file)
+  }
+
   // Send a message through the backend (never directly to Supabase)
   async function handleSend(event) {
     event.preventDefault() // the form would otherwise reload the page
-    if (!text.trim()) return
+    if (!text.trim() && !chosenFile) return // nothing to send
 
     setSending(true)
     setSendError('')
     try {
-      const newMessage = await apiFetch(`/api/chats/${chat.id}/messages`, {
-        method: 'POST',
-        body: { body: text },
-      })
+      let newMessage
+      if (chosenFile) {
+        // With a file: FormData with the file ("file") and the typed text ("body")
+        const formData = new FormData()
+        formData.append('file', chosenFile)
+        formData.append('body', text)
+        newMessage = await apiFetch(`/api/chats/${chat.id}/files`, { method: 'POST', body: formData })
+      } else {
+        // Text only
+        newMessage = await apiFetch(`/api/chats/${chat.id}/messages`, {
+          method: 'POST',
+          body: { body: text },
+        })
+      }
       setText('')
+      setChosenFile(null)
+      // The file route's answer has no sender_id, so we add it: it's mine
+      newMessage = { ...newMessage, sender_id: user.id }
       // My message comes back here AND through Realtime.
       // Only add it if it isn't in the list yet (same id = same message).
       setMessages((old) =>
@@ -174,7 +207,20 @@ export default function ChatWindow({ chat, onRead }) {
                 <strong>{isMine ? 'You' : message.sender?.full_name || 'Unknown'}</strong>
                 <span>{formatTime(message.created_at)}</span>
               </div>
-              <p className="message-body">{message.body}</p>
+              {/* A file message may have no text */}
+              {message.body && <p className="message-body">{message.body}</p>}
+
+              {/* Attached file: a small card. Clicking it asks for a 60-second link. */}
+              {message.file && (
+                <button className="file-card" onClick={() => openFile(message.file.id)}>
+                  <FileIcon mimeType={message.file.mime_type} name={message.file.name} />
+                  <span className="file-card-text">
+                    <span className="file-name">{message.file.name}</span>
+                    <span className="file-meta">{formatSize(message.file.size_bytes)} · Open</span>
+                  </span>
+                </button>
+              )}
+
               {isAnnouncement && seen && (
                 <div className="seen">
                   Seen by {seen.seen_count} of {seen.total}
@@ -189,7 +235,35 @@ export default function ChatWindow({ chat, onRead }) {
         // A form: pressing Enter in the box submits it, same as clicking Send
         <form className="message-form" onSubmit={handleSend}>
           {sendError && <p className="error">{sendError}</p>}
+
+          {/* The chosen file, shown above the box until it is sent or removed */}
+          {chosenFile && (
+            <div className="chosen-file">
+              <FileIcon mimeType={chosenFile.type} name={chosenFile.name} />
+              <span className="file-card-text">
+                <span className="file-name">{chosenFile.name}</span>
+                <span className="file-meta">{formatSize(chosenFile.size)}</span>
+              </span>
+              <button type="button" className="text-button" onClick={() => setChosenFile(null)} disabled={sending}>
+                Remove
+              </button>
+            </div>
+          )}
+
           <div className="message-form-row">
+            {/* Paperclip: "clicks" the hidden file input. type="button" so it doesn't send. */}
+            <button
+              type="button"
+              className="attach-button"
+              onClick={() => fileInputRef.current.click()}
+              disabled={sending}
+              aria-label="Attach a file"
+              title="Attach a file (max 10 MB)"
+            >
+              📎
+            </button>
+            <input type="file" ref={fileInputRef} onChange={handleFileChosen} hidden />
+
             <input
               type="text"
               placeholder={isAnnouncement ? 'Write an announcement for all staff…' : 'Write a message…'}
@@ -197,8 +271,12 @@ export default function ChatWindow({ chat, onRead }) {
               onChange={(e) => setText(e.target.value)}
               aria-label="Message"
             />
-            <button className="primary-button" type="submit" disabled={sending || !text.trim()}>
-              {sending ? 'Sending…' : 'Send'}
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={sending || (!text.trim() && !chosenFile)}
+            >
+              {sending ? (chosenFile ? 'Uploading…' : 'Sending…') : 'Send'}
             </button>
           </div>
         </form>
