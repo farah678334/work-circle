@@ -43,7 +43,7 @@ router.get('/chats', requireAuth, async (req, res) => {
 router.get('/chats/:id/messages', requireAuth, async (req, res) => {
   const { data, error } = await req.supabase
     .from('messages')
-    .select('*, sender:profiles!sender_id(full_name)')
+    .select('*, sender:profiles!sender_id(full_name), file:files!file_id(id, name, size_bytes, mime_type)')
     .eq('conversation_id', req.params.id)
     .is('deleted_at', null)
     .order('created_at')

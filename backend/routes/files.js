@@ -99,4 +99,64 @@ router.get('/files/:id/link', requireAuth, async (req, res) => {
 
   res.json({ url: data.signedUrl, name: file.name, expires_in: 60 })
 })
+
+// 5) Send a file in a chat (form-data: file, and optional body text)
+router.post('/chats/:id/files', requireAuth, (req, res) => {
+  upload.single('file')(req, res, async (err) => {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'File is too big. The limit is 10 MB.' })
+    }
+    if (err) return res.status(400).json({ error: err.message })
+    if (!req.file) return res.status(400).json({ error: 'Choose a file to send' })
+
+    const chatId = req.params.id
+    const name = Buffer.from(req.file.originalname, 'latin1').toString('utf8')
+    const safeName = name.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const fileId = randomUUID()
+    const storagePath = `chats/${chatId}/${fileId}-${safeName}`
+
+    // 1) the file goes into the private bucket (the database checks the person may post here)
+    const { error: upError } = await req.supabase.storage
+      .from('files')
+      .upload(storagePath, req.file.buffer, { contentType: req.file.mimetype })
+    if (upError) {
+      return res.status(403).json({ error: 'You are not allowed to send files in this chat' })
+    }
+
+    // 2) the file row
+    const { error: rowError } = await req.supabase.from('files').insert({
+      id: fileId,
+      conversation_id: chatId,
+      uploaded_by: req.user.id,
+      name,
+      storage_path: storagePath,
+      size_bytes: req.file.size,
+      mime_type: req.file.mimetype,
+    })
+    if (rowError) {
+      await req.supabase.storage.from('files').remove([storagePath])
+      return res.status(400).json({ error: rowError.message })
+    }
+
+    // 3) the message that carries the file
+    const { data: message, error: msgError } = await req.supabase
+      .from('messages')
+      .insert({
+        conversation_id: chatId,
+        sender_id: req.user.id,
+        body: (req.body?.body || '').trim(),
+        file_id: fileId,
+      })
+      .select('id, conversation_id, body, created_at, file_id, sender:profiles!sender_id(full_name), file:files!file_id(id, name, size_bytes, mime_type)')
+      .single()
+    if (msgError) {
+      await req.supabase.from('files').delete().eq('id', fileId)
+      await req.supabase.storage.from('files').remove([storagePath])
+      return res.status(400).json({ error: msgError.message })
+    }
+
+    res.status(201).json(message)
+  })
+})
+
 export default router
