@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/requireAuth.js'
+import { randomUUID } from 'crypto'
 
 const router = Router()
 
@@ -150,6 +151,44 @@ router.post('/chats/direct', requireAuth, async (req, res) => {
   if (error) return res.status(400).json({ error: error.message })
 
   res.json({ id: data })
+})
+
+// 9) Create a group chat with its members
+router.post('/chats/group', requireAuth, async (req, res) => {
+  const name = (req.body?.name || '').trim()
+  const description = (req.body?.description || '').trim() || null
+  const memberIds = [...new Set(req.body?.member_ids || [])].filter((id) => id !== req.user.id)
+
+  if (!name) return res.status(400).json({ error: 'Group name is required' })
+  if (memberIds.length === 0) {
+    return res.status(400).json({ error: 'Choose at least one other person' })
+  }
+
+  // we choose the id ourselves, so we can use it right away
+  const chatId = randomUUID()
+
+  // 1) the group (the database adds you as its admin)
+  const { error } = await req.supabase.from('conversations').insert({
+    id: chatId,
+    type: 'group',
+    name,
+    description,
+    created_by: req.user.id,
+  })
+  if (error) return res.status(400).json({ error: error.message })
+
+  // 2) the other people
+  const rows = memberIds.map((user_id) => ({ conversation_id: chatId, user_id }))
+  const { error: memberError } = await req.supabase.from('conversation_members').insert(rows)
+  if (memberError) {
+    await req.supabase.from('conversations').delete().eq('id', chatId) // undo the group
+    const msg = memberError.code === '23503'
+      ? 'One of the people does not exist'
+      : memberError.message
+    return res.status(400).json({ error: msg })
+  }
+
+  res.status(201).json({ id: chatId, name })
 })
 
 export default router
