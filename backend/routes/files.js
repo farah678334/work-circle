@@ -1,0 +1,82 @@
+import { Router } from 'express'
+import { requireAuth } from '../middleware/requireAuth.js'
+import multer from 'multer'
+import { randomUUID } from 'crypto'
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+})
+
+const router = Router()
+
+// 1) All folders the person is allowed to open
+router.get('/folders', requireAuth, async (req, res) => {
+  const { data, error } = await req.supabase
+    .from('folders')
+    .select('id, name, access, department_id')
+    .order('name')
+  if (error) return res.status(400).json({ error: error.message })
+  res.json(data)
+})
+
+// 2) The files inside one folder
+router.get('/folders/:id/files', requireAuth, async (req, res) => {
+  const { data, error } = await req.supabase
+    .from('files')
+    .select('id, name, size_bytes, mime_type, created_at, uploader:profiles!uploaded_by(full_name)')
+    .eq('folder_id', req.params.id)
+    .order('created_at', { ascending: false })
+  if (error) return res.status(400).json({ error: error.message })
+  res.json(data)
+})
+
+// 3) Upload a file into a folder (form-data, field name: file)
+router.post('/folders/:id/files', requireAuth, (req, res) => {
+  upload.single('file')(req, res, async (err) => {
+    if (err?.code === 'LIMIT_FILE_SIZE') {
+      return res.status(413).json({ error: 'File is too big. The limit is 10 MB.' })
+    }
+    if (err) return res.status(400).json({ error: err.message })
+    if (!req.file) return res.status(400).json({ error: 'Choose a file to upload' })
+
+    const folderId = req.params.id
+    // keep the real name for display (fixes Arabic names), clean it for the storage path
+    const name = Buffer.from(req.file.originalname, 'latin1').toString('utf8')
+    const safeName = name.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const fileId = randomUUID()
+    const storagePath = `folders/${folderId}/${fileId}-${safeName}`
+
+    // 1) put the file in the private bucket (the database decides if this is allowed)
+    const { error: upError } = await req.supabase.storage
+      .from('files')
+      .upload(storagePath, req.file.buffer, { contentType: req.file.mimetype })
+    if (upError) {
+      return res.status(403).json({ error: 'You are not allowed to upload to this folder' })
+    }
+
+    // 2) add the row that makes it appear in the list
+    const { error: rowError } = await req.supabase.from('files').insert({
+      id: fileId,
+      folder_id: folderId,
+      uploaded_by: req.user.id,
+      name,
+      storage_path: storagePath,
+      size_bytes: req.file.size,
+      mime_type: req.file.mimetype,
+    })
+    if (rowError) {
+      await req.supabase.storage.from('files').remove([storagePath]) // clean up
+      return res.status(400).json({ error: rowError.message })
+    }
+
+    res.status(201).json({
+      id: fileId,
+      name,
+      size_bytes: req.file.size,
+      mime_type: req.file.mimetype,
+      folder_id: folderId,
+    })
+  })
+})
+export default router
