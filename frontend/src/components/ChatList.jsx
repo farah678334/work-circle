@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router-dom'
 
-export default function ChatList({ chats, unread, loading, error, openChatId, onNewMessage }) {
+export default function ChatList({ chats, unread, loading, error, openChatId, onNewMessage, onNewGroup }) {
   // Split the chats into the three groups
   const announcements = chats.filter((c) => c.type === 'announcement')
   const teamChats = chats.filter((c) => c.type === 'department' || c.type === 'group')
@@ -13,8 +13,14 @@ export default function ChatList({ chats, unread, loading, error, openChatId, on
     <aside className="chat-list">
       <div className="chat-list-top">
         <h1>Chats</h1>
+      </div>
+
+      <div className="chat-list-actions">
         <button className="primary-button" onClick={onNewMessage}>
           New message
+        </button>
+        <button className="secondary-button" onClick={onNewGroup}>
+          New group
         </button>
       </div>
 

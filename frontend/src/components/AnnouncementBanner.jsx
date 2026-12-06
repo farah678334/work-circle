@@ -63,7 +63,8 @@ export default function AnnouncementBanner({ chat, isNew }) {
           </span>
         </div>
         {/* Long announcements are cut to 2 lines here (see .banner-body in index.css) */}
-        <p className="banner-body">{latest.body}</p>
+        {/* A file-only announcement has no text: show the file name instead */}
+        <p className="banner-body">{latest.body || (latest.file && `📎 ${latest.file.name}`)}</p>
         {seen && (
           <span className="seen">
             Seen by {seen.seen_count} of {seen.total}

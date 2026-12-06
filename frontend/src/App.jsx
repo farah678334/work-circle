@@ -33,6 +33,8 @@ export default function App() {
             <Route path="/chats/:chatId" element={<Chats />} />
             <Route path="/meetings" element={<Meetings />} />
             <Route path="/files" element={<Files />} />
+            {/* One open folder, e.g. /files/1234-... */}
+            <Route path="/files/:folderId" element={<Files />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/complaints" element={<Complaints />} />
           </Route>
