@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js'
 import chatRoutes from './routes/chats.js'
 import staffRoutes from './routes/staff.js'
 import fileRoutes from './routes/files.js'
+import attendanceRoutes from './routes/attendance.js'
 
 const app = express()
 
@@ -19,6 +20,7 @@ app.use('/api', authRoutes)
 app.use('/api', chatRoutes)
 app.use('/api', staffRoutes)
 app.use('/api', fileRoutes)
+app.use('/api', attendanceRoutes)
 
 const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
