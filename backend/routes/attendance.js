@@ -71,4 +71,69 @@ router.get('/attendance/me', requireAuth, async (req, res) => {
   res.json({ summary, days })
 })
 
+// 5) Team attendance today, including who has not checked in
+//    HR, director and admin see everyone; a head sees their own department
+router.get('/attendance/team', requireAuth, async (req, res) => {
+  const { data: me, error: meError } = await req.supabase
+    .from('profiles')
+    .select('role, department_id')
+    .eq('id', req.user.id)
+    .single()
+  if (meError) return res.status(400).json({ error: meError.message })
+
+  if (!['hr', 'director', 'admin', 'head'].includes(me.role)) {
+    return res.status(403).json({
+      error: 'Only HR, the director or a head of department can see the team attendance',
+    })
+  }
+
+  // today's date in the office time zone
+  const { data: settings } = await req.supabase
+    .from('organization_settings')
+    .select('timezone')
+    .eq('id', 1)
+    .maybeSingle()
+  const timeZone = settings?.timezone || 'Asia/Beirut'
+  const today = new Date().toLocaleDateString('en-CA', { timeZone })
+
+  // the people
+  let peopleQuery = req.supabase
+    .from('profiles')
+    .select('id, full_name, job_title, department:departments!department_id(id, name)')
+    .eq('is_active', true)
+    .order('full_name')
+  if (me.role === 'head') peopleQuery = peopleQuery.eq('department_id', me.department_id)
+  const { data: people, error: peopleError } = await peopleQuery
+  if (peopleError) return res.status(400).json({ error: peopleError.message })
+
+  // today's records (the database only returns the ones this person may see)
+  const { data: records, error: recordsError } = await req.supabase
+    .from('attendance')
+    .select('user_id, check_in_at, check_out_at, status')
+    .eq('work_date', today)
+  if (recordsError) return res.status(400).json({ error: recordsError.message })
+
+  const byUser = Object.fromEntries(records.map((r) => [r.user_id, r]))
+  const list = people.map((p) => {
+    const r = byUser[p.id]
+    return {
+      id: p.id,
+      full_name: p.full_name,
+      job_title: p.job_title,
+      department: p.department,
+      status: r?.status || 'not_checked_in',
+      check_in_at: r?.check_in_at || null,
+      check_out_at: r?.check_out_at || null,
+    }
+  })
+
+  const summary = {
+    total: list.length,
+    on_time: 0, late: 0, leave: 0, field_visit: 0, absent: 0, not_checked_in: 0,
+  }
+  for (const p of list) summary[p.status] += 1
+
+  res.json({ date: today, summary, people: list })
+})
+
 export default router
