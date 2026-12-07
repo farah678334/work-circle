@@ -121,3 +121,59 @@ drop policy if exists "files: upload" on public.files;
 create policy "files: upload" on public.files
   for insert to authenticated
   with check (uploaded_by = auth.uid() and public.file_home_ok(conversation_id, folder_id));
+
+  -- ---------- Attendance: monthly summary and leave days left ----------
+  -- How many leave days a person gets each year (change the number if Al Jana's is different)
+alter table public.organization_settings
+  add column if not exists annual_leave_days int not null default 15;
+
+-- The signed-in person's summary for one month, plus leave days used and left this year
+create or replace function public.my_attendance_summary(p_month date default null)
+returns table (
+  month_start          date,
+  on_time_days         int,
+  late_days            int,
+  leave_days           int,
+  field_visit_days     int,
+  absent_days          int,
+  leave_allowance      int,
+  leave_used_this_year int,
+  leave_days_left      int
+)
+language sql stable set search_path = ''
+as $$
+  with org as (
+    select annual_leave_days as allowance, timezone as tz
+    from public.organization_settings where id = 1
+  ),
+  m as (
+    select date_trunc('month', coalesce(p_month, (now() at time zone org.tz)::date))::date as d
+    from org
+  ),
+  used as (
+    select count(*)::int as n
+    from public.attendance a, m
+    where a.user_id = auth.uid() and a.status = 'leave'
+      and a.work_date >= date_trunc('year', m.d)::date
+      and a.work_date <  (date_trunc('year', m.d) + interval '1 year')::date
+  )
+  select
+    m.d,
+    (select count(*) from public.attendance a where a.user_id = auth.uid() and a.status = 'on_time'
+       and a.work_date >= m.d and a.work_date < (m.d + interval '1 month'))::int,
+    (select count(*) from public.attendance a where a.user_id = auth.uid() and a.status = 'late'
+       and a.work_date >= m.d and a.work_date < (m.d + interval '1 month'))::int,
+    (select count(*) from public.attendance a where a.user_id = auth.uid() and a.status = 'leave'
+       and a.work_date >= m.d and a.work_date < (m.d + interval '1 month'))::int,
+    (select count(*) from public.attendance a where a.user_id = auth.uid() and a.status = 'field_visit'
+       and a.work_date >= m.d and a.work_date < (m.d + interval '1 month'))::int,
+    (select count(*) from public.attendance a where a.user_id = auth.uid() and a.status = 'absent'
+       and a.work_date >= m.d and a.work_date < (m.d + interval '1 month'))::int,
+    org.allowance,
+    used.n,
+    greatest(org.allowance - used.n, 0)
+  from m, org, used
+$$;
+
+revoke execute on function public.my_attendance_summary(date) from public, anon;
+grant  execute on function public.my_attendance_summary(date) to authenticated;
