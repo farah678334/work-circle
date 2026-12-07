@@ -1101,6 +1101,94 @@ button {
   background: #fee2e2;
 }
 
+/* ---------- Attendance: Team tab (TCP-27) ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin: 8px 0 4px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 16px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: -1px; /* sits on the grey line */
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* The Team tab has no Today card, so its first heading needs space above */
+.tabs + .section-top {
+  margin-top: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.filters .search {
+  flex: 1;
+  min-width: 200px;
+}
+
+.filters select.search {
+  flex: 0 1 220px;
+  background: white;
+}
+
+.person-name {
+  font-weight: 500;
+}
+
+.export-box {
+  margin-top: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.export-box h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.export-box p:not([class]) {
+  margin: 0;
+}
+
+.export-box .error {
+  width: 100%;
+  margin: 0;
+}
+
+.export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
