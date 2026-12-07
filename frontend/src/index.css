@@ -876,6 +876,231 @@ button {
   cursor: default;
 }
 
+/* ---------- Attendance page (TCP-26) ---------- */
+.attendance-page {
+  max-width: 1000px;
+}
+
+/* Today's card: date, then the button or the times */
+.today-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.today-card .error {
+  margin: 0;
+}
+
+.today-top {
+  display: flex;
+  flex-direction: column;
+}
+
+.today-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.today-date {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+/* The big Check in / Check out button */
+.check-button {
+  font-size: 1.1rem;
+  padding: 14px 40px;
+}
+
+.today-times {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+.today-note {
+  color: var(--muted);
+}
+
+.time-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.time-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.time-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* A heading with something on its right (the month picker) */
+.section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-top h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.month-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.month-picker button {
+  padding: 4px 12px;
+  font-size: 1.1rem;
+}
+
+.month-name {
+  min-width: 130px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Summary boxes: as many per row as fit */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tile.highlight {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.tile-number {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.tile.highlight .tile-number {
+  color: var(--teal);
+}
+
+.tile-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Tables: scroll sideways on small screens */
+.table-wrap {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.data-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 600;
+  background: #fdfaf6;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.muted-row td {
+  color: var(--muted);
+}
+
+.note-cell {
+  white-space: normal;
+  min-width: 140px;
+  color: var(--muted);
+}
+
+/* Status labels: color + text (see StatusBadge.jsx) */
+.status-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #57534e;          /* grey: no_record, not_checked_in */
+  background: #f5f5f4;
+}
+
+.status-badge.on_time {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.status-badge.late {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.status-badge.leave {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.status-badge.field_visit {
+  color: #7e22ce;
+  background: #f3e8ff;
+}
+
+.status-badge.absent {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
@@ -962,5 +1187,19 @@ button {
 
   .file-actions button {
     flex: 1;
+  }
+
+  /* Attendance: full-width Check in button, smaller table text */
+  .check-button {
+    width: 100%;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 8px 10px;
+  }
+
+  .data-table {
+    font-size: 0.875rem;
   }
 }

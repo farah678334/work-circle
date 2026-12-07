@@ -1,9 +1,12 @@
-// Attendance page (placeholder for now; the real page comes in a later task)
+// Attendance page (TCP-26): check in / check out, and my month.
+
+import MyAttendance from '../components/MyAttendance.jsx'
+
 export default function Attendance() {
   return (
-    <div className="page">
+    <div className="page attendance-page">
       <h1>Attendance</h1>
-      <p>Your attendance log will appear here.</p>
+      <MyAttendance />
     </div>
   )
 }
