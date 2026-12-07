@@ -147,7 +147,7 @@ router.post('/chats/:id/files', requireAuth, (req, res) => {
         body: (req.body?.body || '').trim(),
         file_id: fileId,
       })
-      .select('id, conversation_id, body, created_at, file_id, sender:profiles!sender_id(full_name), file:files!file_id(id, name, size_bytes, mime_type)')
+      .select('id, conversation_id, sender_id, body, created_at, file_id, sender:profiles!sender_id(full_name), file:files!file_id(id, name, size_bytes, mime_type)')
       .single()
     if (msgError) {
       await req.supabase.from('files').delete().eq('id', fileId)
