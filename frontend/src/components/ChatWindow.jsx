@@ -163,8 +163,6 @@ export default function ChatWindow({ chat, onRead }) {
       }
       setText('')
       setChosenFile(null)
-      // The file route's answer has no sender_id, so we add it: it's mine
-      newMessage = { ...newMessage, sender_id: user.id }
       // My message comes back here AND through Realtime.
       // Only add it if it isn't in the list yet (same id = same message).
       setMessages((old) =>

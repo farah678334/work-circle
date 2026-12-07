@@ -72,3 +72,56 @@ export async function apiFetch(path, options = {}) {
 
   return data
 }
+
+// ---- Downloading a file that needs the token (e.g. the Excel export) ----
+// A plain <a href> link can't send the "Authorization" header, so instead:
+// 1) fetch the file WITH the token, 2) keep it in memory as a "blob",
+// 3) make a temporary link to that blob and click it, so the browser saves it.
+// Usage:  await apiDownload('/api/attendance/export?month=2026-12', 'attendance-2026-12.xlsx')
+export async function apiDownload(path, fallbackName) {
+  const headers = {}
+  const token = getToken()
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  let response
+  try {
+    response = await fetch(API_URL + path, { headers })
+  } catch {
+    throw new Error('Cannot reach the server. Is the backend running?')
+  }
+
+  // Same as apiFetch: expired login -> back to the login page
+  if (response.status === 401) {
+    clearTokens()
+    window.location.href = '/login'
+  }
+
+  // On errors the backend sends JSON { error } instead of a file
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    throw new Error(data?.error || 'The download failed. Please try again.')
+  }
+
+  // The file name, from a header like: attachment; filename="attendance-2026-12.xlsx"
+  // (If the browser can't read that header, we use the fallback name.)
+  const disposition = response.headers.get('Content-Disposition') || ''
+  const match = disposition.match(/filename="?([^";]+)"?/)
+  const fileName = match ? match[1] : fallbackName
+
+  // The file itself, kept in the browser's memory
+  const blob = await response.blob()
+  const url = URL.createObjectURL(blob) // a temporary address for the blob
+
+  // A hidden link with "download": clicking it saves the file
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+
+  // Free the memory a moment later (after the browser has started saving)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
