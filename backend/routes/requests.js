@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/requireAuth.js'
+import { anonClient } from '../supabase.js'
 
 const router = Router()
 
@@ -109,6 +110,25 @@ router.post('/requests/:id/reply', requireAuth, async (req, res) => {
     return res.status(400).json({ error: error.message })
   }
   res.status(201).json({ ok: true })
+})
+
+// 6) Follow an anonymous request (public: no login, the secret proves it is yours)
+router.post('/requests/track', async (req, res) => {
+  const tracking = (req.body?.tracking_no || '').trim().toUpperCase()
+  const secret = (req.body?.secret || '').trim()
+  if (!tracking || !secret) {
+    return res.status(400).json({ error: 'tracking_no and secret are required' })
+  }
+
+  const { data, error } = await anonClient.rpc('track_anonymous_request', {
+    p_tracking: tracking,
+    p_secret: secret,
+  })
+  if (error) return res.status(400).json({ error: error.message })
+  if (!data) {
+    return res.status(404).json({ error: 'Request not found. Check the tracking number and the secret.' })
+  }
+  res.json(data) // { tracking_no, subject, status, updates: [{ message, status, at }] }
 })
 
 export default router
