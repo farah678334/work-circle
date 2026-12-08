@@ -10,6 +10,7 @@ import Meetings from './pages/Meetings.jsx'
 import Files from './pages/Files.jsx'
 import Attendance from './pages/Attendance.jsx'
 import Complaints from './pages/Complaints.jsx'
+import Track from './pages/Track.jsx'
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ export default function App() {
         <Routes>
           {/* Public page */}
           <Route path="/login" element={<Login />} />
+          {/* Follow an anonymous request: no login needed */}
+          <Route path="/track" element={<Track />} />
 
           {/* Pages that need login. They all share the sidebar Layout. */}
           <Route
@@ -37,6 +40,8 @@ export default function App() {
             <Route path="/files/:folderId" element={<Files />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/complaints" element={<Complaints />} />
+            {/* One open request, e.g. /complaints/1234-...?from=inbox */}
+            <Route path="/complaints/:requestId" element={<Complaints />} />
           </Route>
 
           {/* Unknown address: go to Chats (which asks for login if needed) */}
