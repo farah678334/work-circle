@@ -1189,6 +1189,160 @@ button {
   gap: 12px;
 }
 
+/* ---------- Complaints & requests: the form (TCP-31) ---------- */
+.requests-page {
+  max-width: 1000px;
+}
+
+.request-form {
+  max-width: 640px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.request-form textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+.request-form select.search {
+  background: white;
+}
+
+.request-form select:disabled {
+  background: var(--background);
+  color: var(--text);
+}
+
+/* Small grey help text under a field */
+.field-hint {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: -6px;
+}
+
+/* The four type buttons */
+.type-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.type-option {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.type-option:hover {
+  border-color: var(--accent);
+}
+
+.type-option.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* First day / last day side by side */
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.date-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anonymous-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--background);
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.anonymous-toggle input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+.anonymous-toggle .field-hint {
+  margin-top: 2px;
+}
+
+.send-request {
+  align-self: flex-start;
+  padding: 11px 24px;
+}
+
+.request-form .error {
+  margin: 0;
+}
+
+/* The "save your secret code" window */
+.secret-panel h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.warning {
+  margin: 0;
+  background: #fef3c7;
+  color: #92400e;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 500;
+}
+
+.secret-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.secret-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.secret-row code {
+  flex: 1;
+  min-width: 0;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere; /* the long code wraps instead of overflowing */
+  user-select: all;        /* one click selects the whole code */
+}
+
+.secret-help {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
