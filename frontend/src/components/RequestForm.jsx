@@ -2,6 +2,7 @@
 // sent to HR, the director or my head of department, with or without my name.
 
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
 import { allowedRecipients, recipientLabels, typeLabels } from '../requestHelpers.js'
@@ -183,6 +184,11 @@ export default function RequestForm({ onSent }) {
       <button type="submit" className="primary-button send-request" disabled={sending}>
         {sending ? 'Sending…' : anonymous && !isLeave ? 'Send anonymously' : 'Send request'}
       </button>
+
+      {/* Anonymous requests are not in "My requests": they are followed here */}
+      <Link to="/track" className="track-link">
+        Already sent an anonymous request? Track it with your code →
+      </Link>
 
       {secretResult && (
         <SecretPanel

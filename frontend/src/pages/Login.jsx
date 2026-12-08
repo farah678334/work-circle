@@ -1,7 +1,7 @@
 // Login page: email + password, sent to Farah's backend.
 
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
 
 export default function Login() {
@@ -72,6 +72,11 @@ export default function Login() {
         <button type="submit" disabled={sending}>
           {sending ? 'Signing in…' : 'Sign in'}
         </button>
+
+        {/* Anonymous senders follow their request here, without logging in */}
+        <Link to="/track" className="login-link">
+          Track an anonymous request
+        </Link>
       </form>
     </div>
   )

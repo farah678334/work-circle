@@ -29,18 +29,22 @@ export function clearTokens() {
 // ---- The main helper ----
 // Usage:  const me = await apiFetch('/api/me')
 //         await apiFetch('/api/something', { method: 'POST', body: { text: 'hi' } })
+//         await apiFetch('/api/requests/track', { method: 'POST', body: {...}, isPublic: true })
+// isPublic: true = a route anyone may use without logging in (the /track page):
+// no token is sent, and an error never sends the person to the login page.
 export async function apiFetch(path, options = {}) {
-  const headers = { ...options.headers }
+  const { isPublic, ...fetchOptions } = options // isPublic is ours, not fetch's
+  const headers = { ...fetchOptions.headers }
 
   // If we have a token, send it: "Authorization: Bearer <token>"
   const token = getToken()
-  if (token) {
+  if (token && !isPublic) {
     headers.Authorization = `Bearer ${token}`
   }
 
   // Turn a plain object body into JSON.
   // (FormData, used later for file uploads, is sent as it is.)
-  let body = options.body
+  let body = fetchOptions.body
   if (body && !(body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(body)
@@ -48,7 +52,7 @@ export async function apiFetch(path, options = {}) {
 
   let response
   try {
-    response = await fetch(API_URL + path, { ...options, headers, body })
+    response = await fetch(API_URL + path, { ...fetchOptions, headers, body })
   } catch {
     // fetch only fails like this when the server cannot be reached at all
     throw new Error('Cannot reach the server. Is the backend running?')
@@ -60,7 +64,7 @@ export async function apiFetch(path, options = {}) {
   // 401 = not logged in or token expired (it lasts about 1 hour).
   // Clear the tokens and send the user back to the login page.
   // (Not for the login request itself: there 401 just means "wrong password".)
-  if (response.status === 401 && path !== '/api/auth/login') {
+  if (response.status === 401 && path !== '/api/auth/login' && !isPublic) {
     clearTokens()
     window.location.href = '/login'
   }

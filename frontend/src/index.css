@@ -1691,6 +1691,84 @@ button {
   cursor: default;
 }
 
+/* ---------- Public tracking page (/track) ---------- */
+/* Link under the Sign in button, and under the request form */
+.login-link,
+.track-link {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.login-link {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.track-link {
+  font-size: 0.9rem;
+}
+
+.login-link:hover,
+.track-link:hover {
+  text-decoration: underline;
+}
+
+/* Like the login card, but wider (it shows the replies too) */
+.track-card {
+  width: 100%;
+  max-width: 560px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.track-card h1 {
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+.track-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.track-form label {
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.track-form input {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.track-form input:focus {
+  outline: 2px solid var(--teal);
+  border-color: transparent;
+}
+
+.track-form .primary-button {
+  padding: 11px;
+}
+
+.track-result {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.track-result .thread-title {
+  margin: 8px 0 0;
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
