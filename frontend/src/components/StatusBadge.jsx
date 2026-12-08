@@ -1,5 +1,7 @@
-// A colored label for an attendance status. It always shows text too,
+// A colored label for a status (attendance or request). It always shows text too,
 // so people who can't tell the colors apart can still read it.
+
+import { statusLabels as requestStatusLabels } from '../requestHelpers.js'
 
 const statusLabels = {
   on_time: 'On time',
@@ -9,6 +11,7 @@ const statusLabels = {
   absent: 'Absent',
   no_record: 'No record', // a past weekday with nothing in the database
   not_checked_in: 'Not checked in', // team view: nobody has checked in yet today
+  ...requestStatusLabels, // received, in_progress, approved, rejected, resolved
 }
 
 export default function StatusBadge({ status }) {

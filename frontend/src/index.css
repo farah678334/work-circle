@@ -1200,7 +1200,6 @@ button {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 20px;
-  margin-top: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1343,6 +1342,355 @@ button {
   color: var(--muted);
 }
 
+/* ---------- Complaints & requests: lists and detail (TCP-32) ---------- */
+.tab-body {
+  margin-top: 16px;
+}
+
+.filters .count {
+  align-self: center;
+}
+
+/* The request type, as an outlined label */
+.type-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.type-badge.complaint {
+  border-color: #fdba74;
+  color: var(--accent);
+}
+
+.type-badge.leave {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.type-badge.it_issue {
+  border-color: #c4b5fd;
+  color: #6d28d9;
+}
+
+.type-badge.suggestion {
+  border-color: #5eead4;
+  color: var(--teal);
+}
+
+/* Request status colors (same badge as attendance, see StatusBadge.jsx) */
+.status-badge.received {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.status-badge.in_progress {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.status-badge.approved {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.status-badge.rejected {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.status-badge.resolved {
+  color: var(--teal);
+  background: #ccfbf1;
+}
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* One request in a list: the whole row is a link */
+.request-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.request-row:hover {
+  border-color: var(--accent);
+}
+
+.request-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.request-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tracking-no {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.request-subject {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.request-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The open request */
+.request-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.request-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* From / To / Sent ... as small label + value pairs */
+.request-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.request-facts dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.request-facts dd {
+  margin: 2px 0 0;
+}
+
+.request-card p.request-details {
+  margin: 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--background);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.request-card .empty {
+  padding: 0;
+  margin: 0;
+}
+
+/* Progress bar: three steps joined by a line */
+.progress {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+}
+
+.progress-step {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* The line to the left of every step except the first */
+.progress-step + .progress-step::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.progress-step.done + .progress-step.done::before {
+  background: var(--teal);
+}
+
+.progress-dot {
+  position: relative; /* stays above the line */
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background: white;
+  border: 2px solid var(--border);
+}
+
+.progress-step.done .progress-dot {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+}
+
+.progress-step.current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.progress-step.rejected .progress-dot {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.progress-step.rejected.current {
+  color: var(--error);
+}
+
+/* Replies */
+.thread-title {
+  margin: 24px 0 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.thread {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thread-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--teal);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.thread-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.thread-meta span {
+  color: var(--muted);
+}
+
+.thread-item p.thread-message {
+  margin: 6px 0 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thread-status {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reply-box {
+  margin-top: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reply-box textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+.reply-box select.search {
+  background: white;
+}
+
+.reply-box .error {
+  margin: 0;
+}
+
+.reply-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.approve-button,
+.reject-button {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  font-weight: 500;
+  color: white;
+}
+
+.approve-button {
+  background: #15803d;
+}
+
+.reject-button {
+  background: var(--error);
+}
+
+.approve-button:disabled,
+.reject-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* ---------- Phones (screens up to 768px wide) ---------- */
 @media (max-width: 768px) {
   .layout {
@@ -1443,5 +1791,22 @@ button {
 
   .data-table {
     font-size: 0.875rem;
+  }
+
+  /* Requests: dates one under the other, status under the subject */
+  .date-row {
+    grid-template-columns: 1fr;
+  }
+
+  .request-row {
+    flex-wrap: wrap;
+  }
+
+  .progress-step {
+    font-size: 0.75rem;
+  }
+
+  .send-request {
+    align-self: stretch;
   }
 }

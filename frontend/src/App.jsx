@@ -37,6 +37,8 @@ export default function App() {
             <Route path="/files/:folderId" element={<Files />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/complaints" element={<Complaints />} />
+            {/* One open request, e.g. /complaints/1234-...?from=inbox */}
+            <Route path="/complaints/:requestId" element={<Complaints />} />
           </Route>
 
           {/* Unknown address: go to Chats (which asks for login if needed) */}
