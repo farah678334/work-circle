@@ -10,7 +10,13 @@ import requestRoutes from './routes/requests.js'
 
 const app = express()
 
-app.use(cors())
+// Websites allowed to call this server: the local app, plus the deployed frontend
+// (set FRONTEND_URL on the host; for several, separate them with commas)
+const allowedOrigins = [
+  'http://localhost:5173',
+  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',').map((s) => s.trim()) : []),
+]
+app.use(cors({ origin: allowedOrigins, exposedHeaders: ['Content-Disposition'] }))
 app.use(express.json())
 
 app.get('/api/health', (req, res) => {
