@@ -55,7 +55,7 @@ export async function apiFetch(path, options = {}) {
     response = await fetch(API_URL + path, { ...fetchOptions, headers, body })
   } catch {
     // fetch only fails like this when the server cannot be reached at all
-    throw new Error('Cannot reach the server. Is the backend running?')
+    throw new Error('Cannot reach the server. Check your internet connection and try again.')
   }
 
   // Read the JSON answer (some answers may have no body)
@@ -93,7 +93,7 @@ export async function apiDownload(path, fallbackName) {
   try {
     response = await fetch(API_URL + path, { headers })
   } catch {
-    throw new Error('Cannot reach the server. Is the backend running?')
+    throw new Error('Cannot reach the server. Check your internet connection and try again.')
   }
 
   // Same as apiFetch: expired login -> back to the login page

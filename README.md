@@ -14,7 +14,7 @@ One web app where Al Jana's staff chat, share files, log attendance and raise co
 ## Folders
 - `backend/` Express server
 - `frontend/` React app
-- `database/` SQL files. `01` to `06` were run by Roaa when she built the database. `07_grants.sql` gives logged-in users table permissions and was run afterwards. Don't run any of them again.
+- `database/` SQL files. `01` to `06` were run by Roaa when she built the database. `07_grants.sql` gives logged-in users table permissions and was run afterwards. Don't run any of them again. The one exception is `09_reset_demo_data.sql`: it resets the demo data and is meant to be run before each demo (see "Demo" below).
 
 ## Branches
 - `main` is the final stable version. We merge into it only when the project is tested and finished.
@@ -104,3 +104,37 @@ Good to know:
 - `frontend/public/_redirects` sends every address (like `/chats` or `/track`) to `index.html`, so refreshing a page works. React Router then shows the right page.
 - On Render, the backend must allow the Netlify address: set `FRONTEND_URL` to the site's URL (for example `https://work-circle.netlify.app`), without a `/` at the end. Otherwise the browser blocks every call (CORS error).
 - Never put an `sb_secret_` key in Netlify: everything that starts with `VITE_` is visible to anyone who opens the site.
+
+## Demo
+
+### Run it locally
+1. Backend: `cd backend`, `npm install`, `npm run dev`. Check http://localhost:5000/api/health shows `{"status":"ok"}`.
+2. Frontend (a second terminal): `cd frontend`, `npm install`, `npm run dev`. Open http://localhost:5173.
+(The `.env` files are described in "Running the project" above.)
+
+### Test users
+All test users have the password `Test1234!`.
+
+| Email | Name | Role | Department | Good for showing |
+|---|---|---|---|---|
+| `maya@example.com` | Maya S. | staff | Programs | Check in, chat, files, sending complaints (also anonymous) |
+| `karim@example.com` | Karim F. | head | Programs (its head) | Announcements, Team tab (Programs only), approving leave |
+| `rana@example.com` | Rana T. | hr | Finance & Admin | Inbox, replying to requests, Excel export |
+| `director@example.com` | Nadia (Director) | director | Management | Anonymous suggestions, Team tab (everyone) |
+| `omar@example.com` | Omar K. | staff | Media & Communication | On leave today in the demo data |
+
+Roaa's own account has the `admin` role (Programs).
+
+### Before the demo
+1. In Supabase, open SQL Editor → New query, paste `database/09_reset_demo_data.sql` and Run. It deletes all test chats, attendance and requests and creates clean demo data **for today**, so run it on the demo day. It cannot be undone; read the comment at the top first.
+2. Open https://work-circle.onrender.com/api/health and wait for `{"status":"ok"}`. The free server sleeps when nobody uses it, and waking up can take up to a minute.
+
+What the demo data contains:
+- Today's attendance: Karim 08:47 and the director 08:55 (on time), Rana 09:24 (late), Omar on leave. Maya has not checked in yet, so you can check her in during the demo.
+- Requests:
+  - REQ-0100: Maya's leave request to HR.
+  - REQ-0101: an anonymous suggestion to the director. You can show `/track` with **REQ-0101** and the code **`demo-garden-2027`**.
+  - REQ-0102: Omar's IT issue, in progress, with a reply from Rana.
+- Chats: an announcement seen by 2 people, messages in Programs, the "Spring Festival 2027" group and a Rana–Karim direct chat.
+
+The full test of a normal office day is in `docs/TEST_REPORT.md`.

@@ -2,8 +2,11 @@
 // in three groups. Clicking a chat opens it (its id goes into the address).
 
 import { Link } from 'react-router-dom'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
-export default function ChatList({ chats, unread, loading, error, openChatId, onNewMessage, onNewGroup }) {
+export default function ChatList({ chats, unread, loading, error, onRetry, openChatId, onNewMessage, onNewGroup }) {
   // Split the chats into the three groups
   const announcements = chats.filter((c) => c.type === 'announcement')
   const teamChats = chats.filter((c) => c.type === 'department' || c.type === 'group')
@@ -24,10 +27,10 @@ export default function ChatList({ chats, unread, loading, error, openChatId, on
         </button>
       </div>
 
-      {loading && <p className="loading">Loading chats…</p>}
-      {error && <p className="error">{error}</p>}
+      {loading && <Loading text="Loading chats…" />}
+      {error && <ErrorBox message={error} onRetry={onRetry} />}
       {!loading && !error && chats.length === 0 && (
-        <p className="empty">You have no chats yet.</p>
+        <EmptyState>You have no chats yet. Press "New message" to write to a colleague.</EmptyState>
       )}
 
       {/* Announcements are pinned at the top */}

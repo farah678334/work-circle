@@ -65,6 +65,13 @@ export default function Chats() {
     }
   }, [loadChats, loadUnread])
 
+  // "Try again" after the chat list failed to load
+  function retryChats() {
+    setLoading(true)
+    setError('')
+    loadChats()
+  }
+
   // When I switch chats (or go back to the list), get fresh counts
   useEffect(() => {
     loadUnread()
@@ -116,6 +123,7 @@ export default function Chats() {
           unread={unread}
           loading={loading}
           error={error}
+          onRetry={retryChats}
           openChatId={chatId}
           onNewMessage={() => setPickerOpen(true)}
           onNewGroup={() => setGroupFormOpen(true)}
@@ -127,7 +135,7 @@ export default function Chats() {
           <ChatWindow key={openChat.id} chat={openChat} onRead={handleRead} />
         ) : (
           <div className="chat-window chat-placeholder">
-            {chatId && !loading ? 'This chat was not found.' : 'Choose a chat to start.'}
+            {loading ? '' : chatId && !error ? 'This chat was not found.' : 'Choose a chat to start.'}
           </div>
         )}
       </div>

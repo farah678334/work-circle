@@ -3,6 +3,7 @@
 // moment anyone can see it. The window only closes with "I've saved it".
 
 import { useState } from 'react'
+import ErrorBox from './ErrorBox.jsx'
 
 export default function SecretPanel({ trackingNo, secret, onDone }) {
   const [copied, setCopied] = useState('') // which button was just used
@@ -54,7 +55,7 @@ export default function SecretPanel({ trackingNo, secret, onDone }) {
           {copied === 'both' ? 'Both copied ✓' : 'Copy both'}
         </button>
 
-        {copyError && <p className="error">{copyError}</p>}
+        {copyError && <ErrorBox message={copyError} />}
 
         <p className="secret-help">
           To follow your request, open "Track an anonymous request" and enter both.

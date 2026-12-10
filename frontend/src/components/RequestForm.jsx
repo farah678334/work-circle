@@ -7,6 +7,7 @@ import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
 import { allowedRecipients, recipientLabels, typeLabels } from '../requestHelpers.js'
 import SecretPanel from './SecretPanel.jsx'
+import ErrorBox from './ErrorBox.jsx'
 
 // onSent(trackingNo): called after a NORMAL request was sent.
 // (Anonymous requests show the secret code here first.)
@@ -49,6 +50,7 @@ export default function RequestForm({ onSent }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    if (sending) return // already sending: never send the same request twice
     setError('')
 
     // Quick checks here; the server checks everything again
@@ -179,7 +181,7 @@ export default function RequestForm({ onSent }) {
         </label>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {error && <ErrorBox message={error} />}
 
       <button type="submit" className="primary-button send-request" disabled={sending}>
         {sending ? 'Sending…' : anonymous && !isLeave ? 'Send anonymously' : 'Send request'}

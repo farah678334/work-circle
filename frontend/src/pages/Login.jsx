@@ -1,8 +1,9 @@
 // Login page: email + password, sent to Farah's backend.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
+import ErrorBox from '../components/ErrorBox.jsx'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -13,6 +14,18 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  const [slow, setSlow] = useState(false) // true when signing in takes more than 5 seconds
+
+  // The live server (Render, free plan) falls asleep when nobody uses it.
+  // Waking it up can take up to a minute, so after 5 seconds we explain the wait.
+  useEffect(() => {
+    if (!sending) return
+    const timer = setTimeout(() => setSlow(true), 5000)
+    return () => {
+      clearTimeout(timer) // finished (or failed) before 5 seconds: no message
+      setSlow(false)
+    }
+  }, [sending])
 
   // The page they tried to open before logging in (or Chats by default)
   const goTo = location.state?.from || '/chats'
@@ -24,6 +37,7 @@ export default function Login() {
 
   async function handleSubmit(event) {
     event.preventDefault() // stop the browser from reloading the page
+    if (sending) return // already signing in: ignore double clicks
     setError('')
 
     if (!email || !password) {
@@ -67,7 +81,8 @@ export default function Login() {
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        {error && <p className="error">{error}</p>}
+        {error && <ErrorBox message={error} />}
+        {slow && <p className="notice">Waking up the server, this can take up to a minute…</p>}
 
         <button type="submit" disabled={sending}>
           {sending ? 'Signing in…' : 'Sign in'}
