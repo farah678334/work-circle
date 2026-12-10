@@ -81,3 +81,26 @@ How the frontend is organised (`frontend/src/`):
 - `index.css`: all styles. Colors are at the top.
 
 Never commit `.env` files or any key starting with `sb_secret_`.
+
+## Deployment (Netlify)
+The frontend is hosted on Netlify. The backend is hosted on Render (https://work-circle.onrender.com).
+
+Netlify settings (Site configuration → Build & deploy):
+| Setting | Value |
+|---|---|
+| Base directory | `frontend` |
+| Build command | `npm run build` |
+| Publish directory | `frontend/dist` |
+
+Environment variables (Site configuration → Environment variables):
+```
+VITE_API_URL=https://work-circle.onrender.com
+VITE_SUPABASE_URL=https://izjzcphzoksycgujkfxv.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<the sb_publishable_ key>
+```
+
+Good to know:
+- Vite puts these values into the built files at **build time**. After changing one on Netlify, start a new deploy (Deploys → Trigger deploy) or the site keeps the old value.
+- `frontend/public/_redirects` sends every address (like `/chats` or `/track`) to `index.html`, so refreshing a page works. React Router then shows the right page.
+- On Render, the backend must allow the Netlify address: set `FRONTEND_URL` to the site's URL (for example `https://work-circle.netlify.app`), without a `/` at the end. Otherwise the browser blocks every call (CORS error).
+- Never put an `sb_secret_` key in Netlify: everything that starts with `VITE_` is visible to anyone who opens the site.
