@@ -245,7 +245,6 @@ button {
   color: white;
   padding: 2px 8px;
   border-radius: 999px;
-  text-transform: capitalize;
 }
 
 .logout-button {
@@ -424,6 +423,9 @@ button {
 
 .chat-list-actions button {
   flex: 1;
+  white-space: nowrap; /* "New message" on one line */
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .chat-group h2 {
@@ -614,6 +616,7 @@ button {
 .message-form input,
 .search {
   flex: 1;
+  min-width: 0; /* lets the box shrink on small phones, so Send stays visible */
   font: inherit;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -1955,10 +1958,16 @@ button {
   .data-table th,
   .data-table td {
     padding: 8px 10px;
+    white-space: normal; /* long names wrap instead of pushing Status off the screen */
   }
 
   .data-table {
     font-size: 0.875rem;
+  }
+
+  /* Columns that are hidden on phones (e.g. Job title in the Team table) */
+  .hide-on-phone {
+    display: none;
   }
 
   /* Requests: dates one under the other, status under the subject */

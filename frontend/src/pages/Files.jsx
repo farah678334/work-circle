@@ -225,7 +225,12 @@ function FolderFiles({ folder }) {
   )
 }
 
-// "3 Dec 2026"
+// "3 Dec 2026" (Beirut time, like the rest of the app)
 function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(isoDate).toLocaleDateString('en-GB', {
+    timeZone: 'Asia/Beirut',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }

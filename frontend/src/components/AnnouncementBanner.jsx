@@ -79,10 +79,12 @@ export default function AnnouncementBanner({ chat, isNew }) {
   )
 }
 
-// "Today, 14:05" or "3 Dec, 14:05"
+// "Today, 14:05" or "3 Dec, 14:05" (Beirut time, like the rest of the app)
 function formatDate(isoDate) {
   const date = new Date(isoDate)
-  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  if (date.toDateString() === new Date().toDateString()) return `Today, ${time}`
-  return date.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time
+  const beirut = { timeZone: 'Asia/Beirut' }
+  const time = date.toLocaleTimeString('en-GB', { ...beirut, hour: '2-digit', minute: '2-digit' })
+  const isToday = date.toLocaleDateString('en-CA', beirut) === new Date().toLocaleDateString('en-CA', beirut)
+  if (isToday) return `Today, ${time}`
+  return date.toLocaleDateString('en-GB', { ...beirut, day: 'numeric', month: 'short' }) + ', ' + time
 }

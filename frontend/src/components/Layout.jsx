@@ -14,6 +14,15 @@ const links = [
   { to: '/complaints', label: 'Complaints' },
 ]
 
+// How each role is written in the sidebar ("hr" must be "HR", not "Hr")
+const roleLabels = {
+  staff: 'Staff',
+  head: 'Head',
+  hr: 'HR',
+  director: 'Director',
+  admin: 'Admin',
+}
+
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -46,7 +55,7 @@ export default function Layout() {
         <div className="user-box">
           <div className="user-name">{user.full_name}</div>
           <div className="user-meta">
-            <span className="role">{user.role}</span>
+            <span className="role">{roleLabels[user.role] || user.role}</span>
             {/* departments can be empty, so "?." avoids a crash */}
             {user.departments?.name && <span> · {user.departments.name}</span>}
           </div>

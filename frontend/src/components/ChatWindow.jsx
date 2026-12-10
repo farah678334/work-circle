@@ -316,11 +316,13 @@ function startVideoCall(callRoom) {
   window.open(`https://meet.jit.si/${encodeURIComponent(callRoom)}`, '_blank', 'noopener')
 }
 
-// "14:05" for today, "3 Dec, 14:05" for older messages
+// "14:05" for today, "3 Dec, 14:05" for older messages (Beirut time, like the rest of the app)
 function formatTime(isoDate) {
   const date = new Date(isoDate)
-  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  const isToday = date.toDateString() === new Date().toDateString()
+  const beirut = { timeZone: 'Asia/Beirut' }
+  const time = date.toLocaleTimeString('en-GB', { ...beirut, hour: '2-digit', minute: '2-digit' })
+  // Same calendar day in Beirut? ("en-CA" writes dates as YYYY-MM-DD)
+  const isToday = date.toLocaleDateString('en-CA', beirut) === new Date().toLocaleDateString('en-CA', beirut)
   if (isToday) return time
-  return date.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time
+  return date.toLocaleDateString('en-GB', { ...beirut, day: 'numeric', month: 'short' }) + ', ' + time
 }

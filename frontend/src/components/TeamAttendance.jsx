@@ -110,7 +110,8 @@ export default function TeamAttendance() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Job title</th>
+                {/* hide-on-phone: no room for it on a phone, Status matters more */}
+                <th className="hide-on-phone">Job title</th>
                 <th>Department</th>
                 <th>Status</th>
                 <th>In</th>
@@ -121,7 +122,7 @@ export default function TeamAttendance() {
               {shown.map((person) => (
                 <tr key={person.id}>
                   <td className="person-name">{person.full_name}</td>
-                  <td>{person.job_title || '—'}</td>
+                  <td className="hide-on-phone">{person.job_title || '—'}</td>
                   <td>{person.department?.name || '—'}</td>
                   <td>
                     <StatusBadge status={person.status} />
