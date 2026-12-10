@@ -2,6 +2,7 @@
 // TCP-13: show the messages and send new ones (through Farah's backend).
 // TCP-14: receive new messages live (Supabase Realtime), without refreshing.
 // TCP-21: send a file with a message, and show attached files as small cards.
+// TCP-33: a "Video call" button that opens a free Jitsi call for this chat.
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -183,10 +184,20 @@ export default function ChatWindow({ chat, onRead }) {
         <Link to="/chats" className="back-button">
           ← Back
         </Link>
-        <div>
+        <div className="chat-title">
           <h2>{chat.display_name}</h2>
           <span className="chat-type">{typeLabels[chat.type]}</span>
         </div>
+
+        {/* TCP-33: every chat has its own call room name (call_room) from the database */}
+        {chat.call_room && (
+          <div className="call-box">
+            <button type="button" className="secondary-button" onClick={() => startVideoCall(chat.call_room)}>
+              Video call
+            </button>
+            <span className="call-note">Opens a free Jitsi call for this chat.</span>
+          </div>
+        )}
       </header>
 
       <div className="messages" ref={scrollBoxRef}>
@@ -283,6 +294,13 @@ export default function ChatWindow({ chat, onRead }) {
       )}
     </section>
   )
+}
+
+// Open the chat's Jitsi room in a new tab. Everyone in the chat gets the same
+// room name, so they all land in the same call. Jitsi is free and needs no account.
+// "noopener": the new tab can't control this page (a safety habit for new tabs).
+function startVideoCall(callRoom) {
+  window.open(`https://meet.jit.si/${encodeURIComponent(callRoom)}`, '_blank', 'noopener')
 }
 
 // "14:05" for today, "3 Dec, 14:05" for older messages

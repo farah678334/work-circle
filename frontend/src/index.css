@@ -447,6 +447,35 @@ button {
   color: var(--teal);
 }
 
+/* TCP-33: the title takes the free space, the Video call button sits on the right */
+.chat-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.call-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.call-box .secondary-button {
+  padding: 6px 12px;
+}
+
+.call-note {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
 .back-button {
   display: none; /* only on phones */
   color: var(--accent);
@@ -1834,6 +1863,12 @@ button {
 
   .back-button {
     display: inline;
+  }
+
+  /* Narrow screen: the note wraps onto two short lines */
+  .call-note {
+    max-width: 120px;
+    text-align: right;
   }
 
   .message {
