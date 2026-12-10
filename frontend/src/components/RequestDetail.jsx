@@ -15,6 +15,9 @@ import {
 import StatusBadge from './StatusBadge.jsx'
 import TypeBadge from './TypeBadge.jsx'
 import RequestProgress from './RequestProgress.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 // from = "mine" or "inbox": the list we came from.
 // Opened from the Inbox = I'm the receiver, so I get the status buttons.
@@ -48,12 +51,18 @@ export default function RequestDetail({ requestId, from }) {
     </Link>
   )
 
-  if (loading) return <p className="loading">Loading the request…</p>
+  // "Try again" after the request failed to load
+  function retry() {
+    setLoading(true)
+    loadRequest()
+  }
+
+  if (loading) return <Loading text="Loading the request…" />
   if (error) {
     return (
       <>
         {backLink}
-        <p className="error">{error}</p>
+        <ErrorBox message={error} onRetry={retry} />
       </>
     )
   }
@@ -106,7 +115,7 @@ export default function RequestDetail({ requestId, from }) {
         {request.details ? (
           <p className="request-details">{request.details}</p>
         ) : (
-          <p className="empty">No details were written.</p>
+          <EmptyState>No details were written.</EmptyState>
         )}
 
         <RequestProgress status={request.status} />
@@ -123,7 +132,7 @@ export default function RequestDetail({ requestId, from }) {
 // ---------- The replies and status changes, oldest first ----------
 function UpdatesThread({ updates }) {
   if (updates.length === 0) {
-    return <p className="empty">No replies yet.</p>
+    return <EmptyState>No replies yet. Messages and status changes will appear here.</EmptyState>
   }
 
   return (
@@ -159,6 +168,7 @@ function ReplyBox({ request, isReceiver, onSent }) {
 
   // status = the new status to send, or null for "message only"
   async function send(status) {
+    if (sending) return // already sending: never send the same reply twice
     setError('')
     if (!message.trim() && !status) return setError('Write a message or choose a new status.')
 
@@ -215,7 +225,7 @@ function ReplyBox({ request, isReceiver, onSent }) {
         </select>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {error && <ErrorBox message={error} />}
 
       <div className="reply-actions">
         {showLeaveButtons && (

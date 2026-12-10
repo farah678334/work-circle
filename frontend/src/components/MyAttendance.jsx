@@ -15,6 +15,9 @@ import {
 import StatusBadge from './StatusBadge.jsx'
 import MonthPicker from './MonthPicker.jsx'
 import Tile from './Tile.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 export default function MyAttendance() {
   const thisMonth = todayInBeirut().slice(0, 7) // "2026-12"
@@ -32,11 +35,18 @@ export default function MyAttendance() {
   const [monthError, setMonthError] = useState('')
 
   // Today's record decides which button to show
-  useEffect(() => {
-    apiFetch('/api/attendance/today')
-      .then((data) => setToday(data))
-      .catch((err) => setTodayError(err.message))
+  const loadToday = useCallback(async () => {
+    setTodayError('')
+    try {
+      setToday(await apiFetch('/api/attendance/today'))
+    } catch (err) {
+      setTodayError(err.message)
+    }
   }, [])
+
+  useEffect(() => {
+    loadToday()
+  }, [loadToday])
 
   const loadMonth = useCallback(async () => {
     setLoadingMonth(true)
@@ -58,6 +68,7 @@ export default function MyAttendance() {
   // Check in or check out. action = "check-in" or "check-out".
   // The backend answers with today's record, so we just put it on screen.
   async function handleAction(action) {
+    if (busy) return // already sending: a double click must not send twice
     setBusy(true)
     setActionError('')
     try {
@@ -73,33 +84,42 @@ export default function MyAttendance() {
 
   return (
     <>
-      <TodayCard today={today} error={todayError || actionError} busy={busy} onAction={handleAction} />
+      <TodayCard
+        today={today}
+        loadError={todayError}
+        onRetry={loadToday}
+        actionError={actionError}
+        busy={busy}
+        onAction={handleAction}
+      />
 
       <div className="section-top">
         <h2>My month</h2>
         <MonthPicker month={month} latest={thisMonth} onChange={setMonth} />
       </div>
 
-      {monthError && <p className="error">{monthError}</p>}
+      {/* While another month loads, hide the old one (it would show the wrong days) */}
+      {loadingMonth && <Loading text="Loading your month…" />}
+      {!loadingMonth && monthError && <ErrorBox message={monthError} onRetry={loadMonth} />}
 
-      {monthData && !monthError && (
+      {!loadingMonth && monthData && !monthError && (
         <>
           <SummaryTiles summary={monthData.summary} />
           <MonthTable month={month} days={monthData.days} />
         </>
       )}
-
-      {loadingMonth && !monthData && <p className="loading">Loading your month…</p>}
     </>
   )
 }
 
 // ---------- Today's card ----------
-function TodayCard({ today, error, busy, onAction }) {
+// loadError = today could not be loaded (with "Try again");
+// actionError = check in / out failed (pressing the button again is the retry)
+function TodayCard({ today, loadError, onRetry, actionError, busy, onAction }) {
   if (!today) {
     return (
       <section className="today-card">
-        {error ? <p className="error">{error}</p> : <p className="loading">Loading today…</p>}
+        {loadError ? <ErrorBox message={loadError} onRetry={onRetry} /> : <Loading text="Loading today…" />}
       </section>
     )
   }
@@ -151,7 +171,7 @@ function TodayCard({ today, error, busy, onAction }) {
         </div>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {actionError && <ErrorBox message={actionError} />}
     </section>
   )
 }
@@ -196,7 +216,7 @@ function MonthTable({ month, days }) {
     .reverse() // newest day on top
 
   if (rows.length === 0) {
-    return <p className="empty">Nothing recorded in this month yet.</p>
+    return <EmptyState>Nothing recorded in this month yet. Days appear here once you check in.</EmptyState>
   }
 
   return (

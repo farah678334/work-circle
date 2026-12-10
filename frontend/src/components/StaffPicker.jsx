@@ -1,9 +1,12 @@
 // The "New message" window: pick a colleague to write to.
 // The list comes from GET /api/staff (active staff, sorted by name).
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 // onChoose(person): the Chats page opens (or creates) the direct chat with that person
 export default function StaffPicker({ onChoose, onClose }) {
@@ -16,13 +19,23 @@ export default function StaffPicker({ onChoose, onClose }) {
   const [opening, setOpening] = useState(null) // the person whose chat is opening
   const [openError, setOpenError] = useState('')
 
-  useEffect(() => {
-    apiFetch('/api/staff')
-      // The list includes me, so leave myself out
-      .then((data) => setStaff(data.filter((person) => person.id !== user.id)))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+  // The list includes me, so leave myself out
+  const loadStaff = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const data = await apiFetch('/api/staff')
+      setStaff(data.filter((person) => person.id !== user.id))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }, [user.id])
+
+  useEffect(() => {
+    loadStaff()
+  }, [loadStaff])
 
   // Search by name, job title or department (upper/lower case doesn't matter)
   const term = search.trim().toLowerCase()
@@ -67,13 +80,13 @@ export default function StaffPicker({ onChoose, onClose }) {
         />
 
         {opening && <p className="notice">Opening your chat with {opening.full_name}…</p>}
-        {openError && <p className="error">{openError}</p>}
+        {openError && <ErrorBox message={openError} />}
 
         <div className="staff-list">
-          {loading && <p className="loading">Loading staff…</p>}
-          {error && <p className="error">{error}</p>}
+          {loading && <Loading text="Loading staff…" />}
+          {error && <ErrorBox message={error} onRetry={loadStaff} />}
           {!loading && !error && shown.length === 0 && (
-            <p className="empty">No one matches your search.</p>
+            <EmptyState>{staff.length === 0 ? 'No colleagues to show yet.' : 'No one matches your search.'}</EmptyState>
           )}
 
           {shown.map((person) => (

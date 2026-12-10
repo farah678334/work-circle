@@ -1,11 +1,14 @@
 // TCP-32: a list of requests. box = "mine" (requests I sent) or "inbox" (requests sent to me).
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import { formatDate, recipientLabels, statusLabels, statusOrder } from '../requestHelpers.js'
 import StatusBadge from './StatusBadge.jsx'
 import TypeBadge from './TypeBadge.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 export default function RequestList({ box }) {
   const [requests, setRequests] = useState([])
@@ -14,15 +17,24 @@ export default function RequestList({ box }) {
   const [statusFilter, setStatusFilter] = useState('') // '' = all statuses
 
   // GET /api/requests/mine or /api/requests/inbox (the backend sorts newest first)
-  useEffect(() => {
-    apiFetch(`/api/requests/${box}`)
-      .then((data) => setRequests(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+  const loadRequests = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      setRequests(await apiFetch(`/api/requests/${box}`))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }, [box])
 
-  if (loading) return <p className="loading">Loading requests…</p>
-  if (error) return <p className="error">{error}</p>
+  useEffect(() => {
+    loadRequests()
+  }, [loadRequests])
+
+  if (loading) return <Loading text="Loading requests…" />
+  if (error) return <ErrorBox message={error} onRetry={loadRequests} />
 
   const shown = statusFilter ? requests.filter((request) => request.status === statusFilter) : requests
 
@@ -48,16 +60,16 @@ export default function RequestList({ box }) {
       </div>
 
       {requests.length === 0 && box === 'mine' && (
-        <p className="empty">
-          You haven't sent any requests yet. (Anonymous requests are never listed here: follow
-          them with your tracking number and secret code.)
-        </p>
+        <EmptyState>
+          No requests yet. Use the "New request" tab to send one. (Anonymous requests are never
+          listed here: follow them with your tracking number and secret code.)
+        </EmptyState>
       )}
       {requests.length === 0 && box === 'inbox' && (
-        <p className="empty">No requests have been sent to you yet.</p>
+        <EmptyState>No requests yet. Requests sent to you will appear here.</EmptyState>
       )}
       {requests.length > 0 && shown.length === 0 && (
-        <p className="empty">No requests with this status.</p>
+        <EmptyState>No requests with this status. Choose "All statuses" to see them all.</EmptyState>
       )}
 
       <div className="request-list">

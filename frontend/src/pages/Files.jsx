@@ -7,6 +7,9 @@ import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
 import { MAX_FILE_SIZE, TOO_BIG_MESSAGE, formatSize, openFile } from '../fileHelpers.js'
 import FileIcon from '../components/FileIcon.jsx'
+import Loading from '../components/Loading.jsx'
+import ErrorBox from '../components/ErrorBox.jsx'
+import EmptyState from '../components/EmptyState.jsx'
 
 // Readable names for the folder access types from the database
 const accessLabels = {
@@ -37,12 +40,21 @@ export default function Files() {
   const [error, setError] = useState('')
 
   // Only the folders I may open (the database decides)
-  useEffect(() => {
-    apiFetch('/api/folders')
-      .then((data) => setFolders(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+  const loadFolders = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      setFolders(await apiFetch('/api/folders'))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }, [])
+
+  useEffect(() => {
+    loadFolders()
+  }, [loadFolders])
 
   const openFolder = folders.find((folder) => folder.id === folderId)
 
@@ -56,11 +68,13 @@ export default function Files() {
     <div className="page">
       <h1>Files</h1>
 
-      {loading && <p className="loading">Loading folders…</p>}
-      {error && <p className="error">{error}</p>}
-      {folderId && !loading && !error && <p className="error">This folder was not found.</p>}
+      {loading && <Loading text="Loading folders…" />}
+      {error && <ErrorBox message={error} onRetry={loadFolders} />}
+      {folderId && !loading && !error && (
+        <ErrorBox message="This folder was not found, or you are not allowed to open it." />
+      )}
       {!loading && !error && folders.length === 0 && (
-        <p className="empty">You don't have any folders yet.</p>
+        <EmptyState>You don't have any folders yet. They appear here when HR or your department shares one.</EmptyState>
       )}
 
       <div className="folder-grid">
@@ -103,6 +117,13 @@ function FolderFiles({ folder }) {
   useEffect(() => {
     loadFiles()
   }, [loadFiles])
+
+  // "Try again" after the list failed to load
+  function retryFiles() {
+    setLoading(true)
+    setError('')
+    loadFiles()
+  }
 
   // Runs when a file was chosen in the browser's file window
   async function handleFileChosen(event) {
@@ -165,11 +186,15 @@ function FolderFiles({ folder }) {
       </div>
 
       {uploading && <p className="notice">Uploading {uploading}…</p>}
-      {uploadError && <p className="error">{uploadError}</p>}
+      {uploadError && <ErrorBox message={uploadError} />}
 
-      {loading && <p className="loading">Loading files…</p>}
-      {error && <p className="error">{error}</p>}
-      {!loading && !error && files.length === 0 && <p className="empty">No files yet.</p>}
+      {loading && <Loading text="Loading files…" />}
+      {error && <ErrorBox message={error} onRetry={retryFiles} />}
+      {!loading && !error && files.length === 0 && (
+        <EmptyState>
+          No files in this folder yet.{mayUpload && ' Press "Upload file" to add the first one.'}
+        </EmptyState>
+      )}
 
       <div className="file-list">
         {files.map((file) => (

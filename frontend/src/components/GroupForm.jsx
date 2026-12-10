@@ -1,9 +1,12 @@
 // TCP-19: the "New group" window. A name, an optional description,
 // and the people to add (picked from GET /api/staff, with search).
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../api.js'
 import { useAuth } from '../AuthContext.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 // onCreate({ name, description, member_ids }): the Chats page creates the group and opens it
 export default function GroupForm({ onCreate, onClose }) {
@@ -15,16 +18,27 @@ export default function GroupForm({ onCreate, onClose }) {
   const [description, setDescription] = useState('')
   const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState([]) // the people ticked
-  const [error, setError] = useState('')
+  const [staffError, setStaffError] = useState('') // the staff list could not load
+  const [error, setError] = useState('') // the form could not be sent
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    apiFetch('/api/staff')
-      // The list includes me, and I'm added to the group automatically
-      .then((data) => setStaff(data.filter((person) => person.id !== user.id)))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingStaff(false))
+  // The list includes me, and I'm added to the group automatically
+  const loadStaff = useCallback(async () => {
+    setLoadingStaff(true)
+    setStaffError('')
+    try {
+      const data = await apiFetch('/api/staff')
+      setStaff(data.filter((person) => person.id !== user.id))
+    } catch (err) {
+      setStaffError(err.message)
+    } finally {
+      setLoadingStaff(false)
+    }
   }, [user.id])
+
+  useEffect(() => {
+    loadStaff()
+  }, [loadStaff])
 
   // Search by name, job title or department
   const term = search.trim().toLowerCase()
@@ -97,8 +111,11 @@ export default function GroupForm({ onCreate, onClose }) {
         />
 
         <div className="staff-list">
-          {loadingStaff && <p className="loading">Loading staff…</p>}
-          {!loadingStaff && shown.length === 0 && <p className="empty">No one matches your search.</p>}
+          {loadingStaff && <Loading text="Loading staff…" />}
+          {staffError && <ErrorBox message={staffError} onRetry={loadStaff} />}
+          {!loadingStaff && !staffError && shown.length === 0 && (
+            <EmptyState>{staff.length === 0 ? 'No colleagues to show yet.' : 'No one matches your search.'}</EmptyState>
+          )}
 
           {shown.map((person) => (
             // A label around the checkbox: clicking anywhere on the row ticks it
@@ -119,7 +136,7 @@ export default function GroupForm({ onCreate, onClose }) {
           ))}
         </div>
 
-        {error && <p className="error">{error}</p>}
+        {error && <ErrorBox message={error} />}
 
         <button type="submit" className="primary-button" disabled={saving}>
           {saving ? 'Creating…' : 'Create group'}

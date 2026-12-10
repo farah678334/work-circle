@@ -8,6 +8,8 @@ import { useAuth } from '../AuthContext.jsx'
 import { formatDateTime } from '../requestHelpers.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import RequestProgress from '../components/RequestProgress.jsx'
+import ErrorBox from '../components/ErrorBox.jsx'
+import EmptyState from '../components/EmptyState.jsx'
 
 export default function Track() {
   const { user } = useAuth() // only to choose where the "Back" link goes
@@ -16,11 +18,14 @@ export default function Track() {
   const [secret, setSecret] = useState('')
   const [result, setResult] = useState(null) // { tracking_no, subject, status, updates }
   const [error, setError] = useState('')
+  const [canRetry, setCanRetry] = useState(false) // true when the server could not be reached
   const [searching, setSearching] = useState(false)
 
   async function handleSubmit(event) {
-    event.preventDefault()
+    event?.preventDefault() // no event when called from "Try again"
+    if (searching) return // already searching: ignore double clicks
     setError('')
+    setCanRetry(false)
     setResult(null)
 
     if (!trackingNo.trim() || !secret.trim()) {
@@ -38,11 +43,9 @@ export default function Track() {
     } catch (err) {
       // A wrong number or code gives 404. We use one message for both on purpose:
       // it doesn't tell a stranger which of the two was right.
-      setError(
-        err.message.startsWith('Request not found')
-          ? 'No request found with this number and code.'
-          : err.message
-      )
+      const notFound = err.message.startsWith('Request not found')
+      setError(notFound ? 'No request found with this number and code.' : err.message)
+      setCanRetry(!notFound) // "Try again" only helps for server problems, not a wrong code
     } finally {
       setSearching(false)
     }
@@ -80,7 +83,7 @@ export default function Track() {
             spellCheck={false}
           />
 
-          {error && <p className="error">{error}</p>}
+          {error && <ErrorBox message={error} onRetry={canRetry ? () => handleSubmit() : undefined} />}
 
           <button type="submit" className="primary-button" disabled={searching}>
             {searching ? 'Searching…' : 'Track request'}
@@ -108,7 +111,7 @@ function TrackResult({ result }) {
 
       <h3 className="thread-title">Replies</h3>
       {result.updates.length === 0 ? (
-        <p className="empty">No replies yet. Check again later.</p>
+        <EmptyState>No replies yet. Check again later.</EmptyState>
       ) : (
         <ol className="thread">
           {result.updates.map((update, index) => (

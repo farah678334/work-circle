@@ -1,12 +1,15 @@
 // TCP-27: the "Team" tab (HR, director, admin and heads of department only).
 // Who is in today, with search and a department filter, plus the Excel export.
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiDownload, apiFetch } from '../api.js'
 import { formatLongDay, formatTime, todayInBeirut } from '../attendanceHelpers.js'
 import StatusBadge from './StatusBadge.jsx'
 import MonthPicker from './MonthPicker.jsx'
 import Tile from './Tile.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 export default function TeamAttendance() {
   // { date, summary, people }. The backend decides who I see:
@@ -18,15 +21,24 @@ export default function TeamAttendance() {
   const [search, setSearch] = useState('')
   const [departmentId, setDepartmentId] = useState('') // '' = all departments
 
-  useEffect(() => {
-    apiFetch('/api/attendance/team')
-      .then((data) => setTeam(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+  const loadTeam = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    try {
+      setTeam(await apiFetch('/api/attendance/team'))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  if (loading) return <p className="loading">Loading the team…</p>
-  if (error) return <p className="error">{error}</p>
+  useEffect(() => {
+    loadTeam()
+  }, [loadTeam])
+
+  if (loading) return <Loading text="Loading the team…" />
+  if (error) return <ErrorBox message={error} onRetry={loadTeam} />
 
   const { summary, people } = team
 
@@ -89,7 +101,9 @@ export default function TeamAttendance() {
       </div>
 
       {shown.length === 0 ? (
-        <p className="empty">No one matches your search.</p>
+        <EmptyState>
+          {people.length === 0 ? 'There is nobody in your team yet.' : 'No one matches your search.'}
+        </EmptyState>
       ) : (
         <div className="table-wrap">
           <table className="data-table">
@@ -134,6 +148,7 @@ function ExportBox() {
   const [error, setError] = useState('')
 
   async function handleExport() {
+    if (preparing) return // one download at a time
     setPreparing(true)
     setError('')
     try {
@@ -158,7 +173,7 @@ function ExportBox() {
           {preparing ? 'Preparing…' : 'Export month to Excel'}
         </button>
       </div>
-      {error && <p className="error">{error}</p>}
+      {error && <ErrorBox message={error} onRetry={handleExport} />}
     </section>
   )
 }

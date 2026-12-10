@@ -3,6 +3,7 @@
 
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
+import Loading from './Loading.jsx'
 
 export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -10,7 +11,7 @@ export default function ProtectedRoute({ children }) {
 
   // Still checking a saved token: wait instead of redirecting too early
   if (loading) {
-    return <p className="loading">Loading…</p>
+    return <Loading text="Loading Work Circle…" />
   }
 
   if (!user) {

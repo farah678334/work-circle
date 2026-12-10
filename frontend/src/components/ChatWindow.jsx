@@ -11,6 +11,9 @@ import { useAuth } from '../AuthContext.jsx'
 import { supabase } from '../supabase.js'
 import { MAX_FILE_SIZE, TOO_BIG_MESSAGE, formatSize, openFile } from '../fileHelpers.js'
 import FileIcon from './FileIcon.jsx'
+import Loading from './Loading.jsx'
+import ErrorBox from './ErrorBox.jsx'
+import EmptyState from './EmptyState.jsx'
 
 // Readable names for the chat types (shown under the chat title)
 const typeLabels = {
@@ -105,6 +108,13 @@ export default function ChatWindow({ chat, onRead }) {
     }
   }, [chat.id, loadMessages, markAsRead])
 
+  // "Try again" after the messages failed to load
+  function retryMessages() {
+    setLoading(true)
+    setError('')
+    loadMessages()
+  }
+
   // Scroll to the newest message whenever the list changes
   useEffect(() => {
     const box = scrollBoxRef.current
@@ -144,6 +154,7 @@ export default function ChatWindow({ chat, onRead }) {
   async function handleSend(event) {
     event.preventDefault() // the form would otherwise reload the page
     if (!text.trim() && !chosenFile) return // nothing to send
+    if (sending) return // already sending: never send the same message twice
 
     setSending(true)
     setSendError('')
@@ -201,10 +212,12 @@ export default function ChatWindow({ chat, onRead }) {
       </header>
 
       <div className="messages" ref={scrollBoxRef}>
-        {loading && <p className="loading">Loading messages…</p>}
-        {error && <p className="error">{error}</p>}
+        {loading && <Loading text="Loading messages…" />}
+        {error && <ErrorBox message={error} onRetry={retryMessages} />}
         {!loading && !error && messages.length === 0 && (
-          <p className="empty">No messages yet.</p>
+          <EmptyState>
+            {isAnnouncement ? 'No announcements yet.' : 'No messages yet. Write the first one below.'}
+          </EmptyState>
         )}
 
         {messages.map((message) => {
@@ -243,7 +256,7 @@ export default function ChatWindow({ chat, onRead }) {
       {canPost ? (
         // A form: pressing Enter in the box submits it, same as clicking Send
         <form className="message-form" onSubmit={handleSend}>
-          {sendError && <p className="error">{sendError}</p>}
+          {sendError && <ErrorBox message={sendError} />}
 
           {/* The chosen file, shown above the box until it is sent or removed */}
           {chosenFile && (
