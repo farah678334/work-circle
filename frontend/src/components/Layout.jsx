@@ -6,9 +6,9 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
 
 // The sidebar links. Add new pages here.
+// (No Meetings page: video calls start from the "Video call" button in each chat.)
 const links = [
   { to: '/chats', label: 'Chats' },
-  { to: '/meetings', label: 'Meetings' },
   { to: '/files', label: 'Files' },
   { to: '/attendance', label: 'Attendance' },
   { to: '/complaints', label: 'Complaints' },

@@ -6,7 +6,6 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Layout from './components/Layout.jsx'
 import Login from './pages/Login.jsx'
 import Chats from './pages/Chats.jsx'
-import Meetings from './pages/Meetings.jsx'
 import Files from './pages/Files.jsx'
 import Attendance from './pages/Attendance.jsx'
 import Complaints from './pages/Complaints.jsx'
@@ -34,7 +33,6 @@ export default function App() {
             <Route path="/chats" element={<Chats />} />
             {/* One open chat, e.g. /chats/1234-... (same page, chat id in the address) */}
             <Route path="/chats/:chatId" element={<Chats />} />
-            <Route path="/meetings" element={<Meetings />} />
             <Route path="/files" element={<Files />} />
             {/* One open folder, e.g. /files/1234-... */}
             <Route path="/files/:folderId" element={<Files />} />
